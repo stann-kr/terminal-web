@@ -2554,8 +2554,15 @@
   max-width: 40%;
   aspect-ratio: 4 / 5;
   /* The whole shirt, sleeves and all, a little back from the frame's edges. The photo's white
-     ground multiplies into the tile's own colour, so the shirt stands on the tile, not on a white card. */
+     ground multiplies into what is under it: the tile's own colour, or the palette's photo ground
+     where the tile is too dark for a black shirt to stand on. */
   padding: 6px;
+  background: var(--photo-ground, transparent);
+}
+.merchThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   mix-blend-mode: multiply;
 }

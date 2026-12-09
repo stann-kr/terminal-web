@@ -15,7 +15,9 @@
  * (a button under the pointer) · link (the name of a link plate, card or row). `on-fill-muted` is
  * optional (mixed from on-fill and fill when absent). A key must stand 3:1 off its plate.
  * Beside the roles: `pointer` (the console pointer over controls) and `cue` / `on-cue` (the scroll cue,
- * a colour no plate wears so it never sinks into one; its icon needs 3:1).
+ * a colour no plate wears so it never sinks into one; its icon needs 3:1), and the optional
+ * `photo-ground` (laid under product photos shot on white, where the plates are too dark for them;
+ * absent, the photo multiplies straight into its plate).
  * Every text pair must read at 4.5:1; test/designTokens.test.ts checks every palette here.
  */
 
@@ -49,6 +51,7 @@
   --pointer: var(--c-red);
   --cue: var(--c-red-light);
   --on-cue: var(--c-black);
+  --photo-ground: var(--c-grey);
 
   --panel: var(--c-plate);
   --panel-ink: var(--c-white);
