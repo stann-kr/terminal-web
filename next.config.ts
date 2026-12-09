@@ -46,7 +46,7 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|kakaotalk-scrap|TelegramBot`, "i"),
   // The dev server blocks its own scripts for any other host, so a preview opened at another address
   // (the Tailscale IP) never hydrates. List extra hosts in DEV_ORIGINS, comma-separated.
-  allowedDevOrigins: ['127.0.0.1', ...(process.env.DEV_ORIGINS?.split(',').map(host => host.trim()).filter(Boolean) ?? [])],
+  allowedDevOrigins: ['127.0.0.1', ...(process.env.DEV_ORIGINS?.split(',').map((host: string) => host.trim()).filter(Boolean) ?? [])],
   poweredByHeader: false,
   images: {
     unoptimized: true,
