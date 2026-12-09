@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from '@/features/ui/RouteLink';
+import { isDateTba } from '@/lib/events/lifecycle';
 import type { TerminalEvent } from '@/lib/events/types';
 import { AccessRequest } from '@/features/access/Access';
 import { AccessStatus, EventActions, EventFacts, Lineup, SessionKeys } from '@/features/events/EventRecord';
@@ -63,7 +64,7 @@ export function EventItem({ event, shape, current = false, apply = false, lead =
   if (shape === 'row') {
     const artists = publicArtists(event).map(artist => artist.name).join(' · ');
     const subtitle = eventSubtitle(event);
-    const when = `${event.date} ${event.time.replace(' KST', '')} KST`;
+    const when = isDateTba(event) ? 'TBA' : `${event.date} ${event.time.replace(' KST', '')} KST`;
     const past = event.status === 'ARCHIVED';
     const row = (
       <Link href={eventHref(event.id)} className={`${styles.card} ${styles.eventRow}`} data-event-state={event.status} data-carrier={carrier} scroll={false}>

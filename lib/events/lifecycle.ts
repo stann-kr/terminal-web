@@ -34,6 +34,11 @@ export function isValidEventDateTime(event: Pick<TerminalEvent, 'date' | 'time'>
   return !Number.isNaN(getEventDateTime(event).getTime());
 }
 
+/** An announced event whose date is not set yet (`date: "TBA"`): it stays upcoming, after every dated one. */
+export function isDateTba(event: Pick<TerminalEvent, 'date'>): boolean {
+  return event.date === 'TBA';
+}
+
 export function isEventElapsed(
   event: Pick<TerminalEvent, 'date' | 'time'>,
   now: Date = new Date(),
@@ -49,7 +54,7 @@ export function formatEventDate(
 ): string {
   const date = getEventDateTime(event);
   return Number.isNaN(date.getTime())
-    ? '—'
+    ? (isDateTba(event) ? 'TBA' : '—')
     : date.toLocaleDateString(locale, { ...options, timeZone: 'Asia/Seoul' });
 }
 
@@ -118,7 +123,7 @@ export function getEffectiveEventStatus(
   const end = getEventEndTime(event)?.getTime();
   if (end !== undefined && now.getTime() >= end) return 'ARCHIVED';
   if (event.status === 'LIVE') return 'LIVE';
-  if (!isValidEventDateTime(event)) return 'ARCHIVED';
+  if (!isValidEventDateTime(event)) return isDateTba(event) && event.status === 'UPCOMING' ? 'UPCOMING' : 'ARCHIVED';
   if (!isEventElapsed(event, now)) return 'UPCOMING';
   return end === undefined ? 'ARCHIVED' : 'LIVE';
 }
@@ -155,7 +160,10 @@ function compareEventIds(a: TerminalEvent, b: TerminalEvent): number {
 function compareEventTimes(a: TerminalEvent, b: TerminalEvent): number {
   const aTime = getEventDateTime(a).getTime();
   const bTime = getEventDateTime(b).getTime();
-  return (Number.isNaN(aTime) ? -Infinity : aTime) - (Number.isNaN(bTime) ? -Infinity : bTime);
+  // A date still TBA lies after every set date; any other unreadable date sorts before them all.
+  const at = (event: TerminalEvent, time: number) => Number.isNaN(time) ? (isDateTba(event) ? Infinity : -Infinity) : time;
+  const [x, y] = [at(a, aTime), at(b, bTime)];
+  return x === y ? 0 : x < y ? -1 : 1;
 }
 
 export function getLiveEvents(

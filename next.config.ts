@@ -44,7 +44,9 @@ const nextConfig: NextConfig = {
   // Link-preview bots read the title and description from <head>, so they get blocking metadata.
   // Next's list leaves out the KakaoTalk and Telegram scrapers, where TERMINAL links are shared.
   htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|kakaotalk-scrap|TelegramBot`, "i"),
-  allowedDevOrigins: ['127.0.0.1'],
+  // The dev server blocks its own scripts for any other host, so a preview opened at another address
+  // (the Tailscale IP) never hydrates. List extra hosts in DEV_ORIGINS, comma-separated.
+  allowedDevOrigins: ['127.0.0.1', ...(process.env.DEV_ORIGINS?.split(',').map((host: string) => host.trim()).filter(Boolean) ?? [])],
   poweredByHeader: false,
   images: {
     unoptimized: true,

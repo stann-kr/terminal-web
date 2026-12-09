@@ -16,7 +16,7 @@ export function MerchPlate({ mode }: PlateProps) {
     const thumb = item?.images.find(image => image.label === 'BACK · CENTER') ?? item?.images[0];
     return (
       <CardLink href="/merch" className={`${styles.summaryCard} ${styles.merchCard}`}>
-        {thumb && <img className={styles.merchThumb} src={thumb.src} alt="" decoding="async" />}
+        {thumb && <span className={styles.merchThumb}><img src={thumb.src} alt="" decoding="async" /></span>}
         <span className={styles.merchText}>
           <span className={styles.band}>
             <span className={styles.bandTitle}>

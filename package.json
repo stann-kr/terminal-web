@@ -1,15 +1,15 @@
 {
   "dependencies": {
     "@chenglou/pretext": "0.0.9",
-    "@opennextjs/cloudflare": "^1.20.13",
+    "@opennextjs/cloudflare": "^1.20.20",
     "@tanstack/react-query": "^5.99.2",
     "cross-env": "^7.0.3",
     "drizzle-orm": "^0.45.2",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "use-scramble": "^2.2.15",
-    "wrangler": "^4.154.0"
+    "wrangler": "^4.172.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260812.1",
@@ -22,13 +22,13 @@
     "autoprefixer": "^10.4.21",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9.16.0",
-    "eslint-config-next": "^16.4.3",
+    "eslint-config-next": "^16.4.6",
     "jsdom": "^30.0.1",
     "patch-package": "^8.0.1",
     "postcss": "^8.5.26",
     "tailwindcss": "^3.4.17",
     "typescript": "^5",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": ">=22.0.0"
@@ -72,9 +72,14 @@
       "postcss": "8.5.26"
     },
     "@node-minify/core": {
-      "glob": "^14.0.2"
+      "glob": "^14.0.9"
     },
-    "glob": "^14.0.2",
-    "minimatch@>=4 <11.0.1": "^11.0.1"
+    "glob": "^14.0.9",
+    "minimatch@>=4 <11.0.8": "^11.0.12",
+    "@node-minify/terser": "^11.1.0",
+    "cross-spawn": "^7.1.2",
+    "tsx": {
+      "esbuild": "^0.28.2"
+    }
   }
 }

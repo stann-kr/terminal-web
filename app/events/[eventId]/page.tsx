@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { eventMetadata, eventStructuredData, jsonLd } from '@/features/events/metadata';
+import { isValidEventDateTime } from '@/lib/events/lifecycle';
 import { readPublicEvents } from '@/lib/events/requestEvents';
 import { findEvent } from '../findEvent';
 
@@ -20,7 +21,8 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
   const events = await readPublicEvents();
   const event = events?.find((item) => item.id === id);
   if (events && !event) notFound();
-  return event ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(eventStructuredData(event)) }} /> : null;
+  // Search engines take an event with a start date only; a session whose date is TBA has none yet.
+  return event && isValidEventDateTime(event) ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(eventStructuredData(event)) }} /> : null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ eventId: string }> }): Promise<Metadata> {

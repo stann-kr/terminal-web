@@ -1,6 +1,6 @@
 import { isJsonObject, isString } from '@/lib/api/validation';
 import { accessCloseMinutes, accessWindowDays } from '@/lib/gate/requestPolicy';
-import { getEventEndTime, isValidEventDateTime } from './lifecycle';
+import { getEventEndTime, isDateTba, isValidEventDateTime } from './lifecycle';
 import type {
   Artist,
   ArtistDescription,
@@ -140,7 +140,8 @@ export function parsePublicEventRow(
   if (
     !session || !subtitle || !date
     || !time || !venue || !district || !coords || !capacity || !sound
-    || !isValidEventDateTime({ date, time })
+    // A date may be TBA only on an upcoming event, and then the night has no end time either.
+    || !(isValidEventDateTime({ date, time }) || (isDateTba({ date }) && data.status === 'UPCOMING' && endTime === undefined))
     || endTime === null || (endTime !== undefined && !getEventEndTime({ date, time, endTime }))
     || !isString(data.status) || !EVENT_STATUSES.has(data.status as EventStatus)
     || invitationLines === null || description === null || posterUrl === null || timetableUrl === null
