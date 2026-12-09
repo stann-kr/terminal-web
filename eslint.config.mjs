@@ -15,6 +15,8 @@ const eslintConfig = [
   },
   ...next,
   {
+    // The same files eslint-config-next lints: a rule may name a plugin only where that plugin is loaded.
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
       "react-hooks/purity": "warn",
