@@ -10,6 +10,7 @@ import {
   getLiveEvents,
   getRequestWindowState,
   getSlotTimes,
+  isDateTba,
   isValidEventDateTime,
   selectEvent,
 } from '../lib/events/lifecycle';
@@ -114,6 +115,21 @@ describe('event lifecycle', () => {
       isActive: false,
       opensInDays: null,
     });
+  });
+
+  it('keeps an announced event whose date is TBA upcoming, after every dated one, with requests closed', () => {
+    const tba = event('TRM-04', 'TBA', 'TBA', 'UPCOMING');
+    const dated = event('TRM-05', '2026-12-31', '23:00 KST', 'UPCOMING');
+
+    expect(isDateTba(tba)).toBe(true);
+    expect(getEffectiveEventStatus(tba, now)).toBe('UPCOMING');
+    expect(getEffectiveEventStatus({ ...tba, status: 'ARCHIVED' }, now)).toBe('ARCHIVED');
+    expect(getFutureUpcomingEvent([tba, dated], now)?.id).toBe('TRM-05');
+    expect(getFutureUpcomingEvent([tba], now)?.id).toBe('TRM-04');
+    expect(getRequestWindowState(tba, 30, now).isActive).toBe(false);
+    expect(formatEventDate(tba)).toBe('TBA');
+    expect(dayMark(tba, now)).toBe('TBA');
+    expect(getEventBoundaryTimes([tba], 30)).toEqual([]);
   });
 
   it.each([

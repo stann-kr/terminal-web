@@ -50,6 +50,13 @@ describe('public event DTOs', () => {
     )).toBeNull();
   });
 
+  it('takes a TBA date only on an upcoming event without an end time', () => {
+    const row = (data: object) => parsePublicEventRow({ id: 'e4', data: JSON.stringify({ ...eventData, ...data }) }, []);
+    expect(row({ date: 'TBA', time: 'TBA', venue: 'TBA' })).toMatchObject({ date: 'TBA', time: 'TBA', venue: 'TBA', status: 'UPCOMING' });
+    expect(row({ date: 'TBA', status: 'ARCHIVED' })).toBeNull();
+    expect(row({ date: 'TBA', endTime: '05:00' })).toBeNull();
+  });
+
   it('passes the request window the gate uses, never an unchecked stored value', () => {
     const row = (accessWindowDays?: unknown) => parsePublicEventRow({ id: 'e1', data: JSON.stringify({ ...eventData, accessWindowDays }) }, []);
     expect(row(60)).toMatchObject({ accessWindowDays: 60 });

@@ -1,5 +1,5 @@
 import type { Artist, TerminalEvent } from '@/lib/events/types';
-import { getArchivedOrElapsedEvents, getEventDateTime, getFutureUpcomingEvent, getLiveEvents, getRequestWindowState, getSlotTimes, isPublicArtist, withEffectiveEventStatus } from '@/lib/events/lifecycle';
+import { getArchivedOrElapsedEvents, getEventDateTime, getFutureUpcomingEvent, getLiveEvents, getRequestWindowState, getSlotTimes, isDateTba, isPublicArtist, withEffectiveEventStatus } from '@/lib/events/lifecycle';
 import { accessCloseMinutes, accessWindowDays } from '@/lib/gate/requestPolicy';
 import aboutContent from '@/features/about/content.json';
 
@@ -60,6 +60,7 @@ export function accessAvailability(event: TerminalEvent, events: TerminalEvent[]
   const target = getFutureUpcomingEvent(events,now);
   if (event.status !== 'UPCOMING') return { canRequest: false, message: event.status === 'ARCHIVED' ? '이 이벤트의 접수는 종료되었습니다.' : '진행 중인 이벤트는 접수할 수 없습니다.' };
   if (target?.id !== event.id) return { canRequest: false, message: '현재는 가장 가까운 예정 이벤트만 접수합니다.' };
+  if (isDateTba(event)) return { canRequest: false, message: '날짜가 정해지면 게스트 신청을 받습니다.' };
   const days = accessWindowDays(event);
   const closeMinutes = accessCloseMinutes(event);
   const window = getRequestWindowState(event, days, now, closeMinutes);
@@ -106,7 +107,7 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 export function shortWhen(event: TerminalEvent) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event.date);
   const time = event.time.replace(' KST', '');
-  if (!match) return `${event.date} ${time}`.trim();
+  if (!match) return isDateTba(event) ? 'TBA' : `${event.date} ${time}`.trim();
   const day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay();
   return `${match[2]}-${match[3]} (${WEEKDAYS[day]}) ${time}`.trim();
 }
