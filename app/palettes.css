@@ -19,6 +19,163 @@
  * Every text pair must read at 4.5:1; test/designTokens.test.ts checks every palette here.
  */
 
+/* Cygnus Survey — the [04] poster: near-black with one warm white, its grey steps and NASA red.
+   Red is for "now" (live, the call, the pointer); every other plate steps by brightness only. */
+[data-palette='cygnus-survey'] {
+  color-scheme: dark;
+  /* Source colours (the [04] poster's colour table). */
+  --c-black: #0a0a0a;
+  --c-line: #2e2d2a;
+  --c-star: #45433f;
+  --c-ccd: #57554f;
+  --c-grey: #8f8d88;
+  --c-white: #edebe6;
+  --c-red: #e03c31;
+  /* Derived: plates lifted off the black toward the line grey (recess < plate < raised), a light grey
+     mixed from grey and white, red raised in lightness at the same hue and saturation (text on dark
+     plates) or toward black (text on light plates, and a red
+     plate or key that carries white text) to read at 4.5:1. */
+  --c-recess: #0f0f0e;
+  --c-plate: #171615;
+  --c-raised: #201f1d;
+  --c-mist: #d5d3ce;
+  --c-red-light: #f0574a;
+  /* The pointer's red on the star plate, mixed toward white: the light red stands only 2.9:1 there. */
+  --c-red-soft: #e47067;
+  --c-red-deep: #952a23;
+  --c-red-key: #c0342b;
+
+  --field: var(--c-black);
+  --pointer: var(--c-red);
+  --cue: var(--c-red-light);
+  --on-cue: var(--c-black);
+
+  --panel: var(--c-plate);
+  --panel-ink: var(--c-white);
+  --panel-muted: var(--c-grey);
+  --panel-accent: var(--c-red-light);
+  --panel-fill: var(--c-white);
+  --panel-on-fill: var(--c-black);
+  --panel-hi: var(--c-white);
+  --panel-on-hi: var(--c-black);
+  --panel-danger: var(--c-red-light);
+
+  --inset: var(--c-recess);
+  --inset-ink: var(--c-white);
+  --inset-muted: var(--c-grey);
+  --inset-accent: var(--c-red-light);
+  --inset-fill: var(--c-white);
+  --inset-on-fill: var(--c-black);
+  --inset-hi: var(--c-white);
+  --inset-on-hi: var(--c-black);
+  --inset-danger: var(--c-red-light);
+
+  --paper: var(--c-raised);
+  --paper-ink: var(--c-white);
+  --paper-muted: var(--c-grey);
+  --paper-accent: var(--c-red-light);
+  --paper-fill: var(--c-white);
+  --paper-on-fill: var(--c-black);
+  --paper-hi: var(--c-white);
+  --paper-on-hi: var(--c-black);
+  --paper-danger: var(--c-red-light);
+
+  /* The featured session wears the raised plate with a red key and red codes. */
+  --feature: var(--c-raised);
+  --feature-ink: var(--c-white);
+  --feature-muted: var(--c-grey);
+  --feature-accent: var(--c-red-light);
+  --feature-fill: var(--c-white);
+  --feature-on-fill: var(--c-black);
+  --feature-hi: var(--c-white);
+  --feature-on-hi: var(--c-black);
+  --feature-danger: var(--c-red-light);
+
+  --mark: var(--c-star);
+  --mark-ink: var(--c-white);
+  --mark-muted: var(--c-mist);
+  --mark-accent: var(--c-white);
+  --mark-fill: var(--c-white);
+  --mark-on-fill: var(--c-black);
+  --mark-hi: var(--c-white);
+  --mark-on-hi: var(--c-black);
+  --mark-danger: var(--c-white);
+
+  --alert: var(--c-red-key);
+  --alert-ink: var(--c-white);
+  --alert-muted: var(--c-white);
+  --alert-accent: var(--c-white);
+  --alert-fill: var(--c-black);
+  --alert-on-fill: var(--c-white);
+  --alert-hi: var(--c-black);
+  --alert-on-hi: var(--c-white);
+  --alert-danger: var(--c-white);
+
+  --calm: var(--c-line);
+  --calm-ink: var(--c-white);
+  --calm-muted: var(--c-mist);
+  --calm-accent: var(--c-white);
+  --calm-fill: var(--c-white);
+  --calm-on-fill: var(--c-black);
+  --calm-hi: var(--c-white);
+  --calm-on-hi: var(--c-black);
+  --calm-danger: var(--c-white);
+
+  --fresh: var(--c-mist);
+  --fresh-ink: var(--c-black);
+  --fresh-muted: var(--c-ccd);
+  --fresh-accent: var(--c-red-deep);
+  --fresh-fill: var(--c-black);
+  --fresh-on-fill: var(--c-white);
+  --fresh-hi: var(--c-black);
+  --fresh-on-hi: var(--c-white);
+  --fresh-danger: var(--c-red-deep);
+
+  /* Controls: a white key on the dark plates that turns light red under the pointer; a black key
+     on the light plate that turns red; the featured plate's key is red itself, and on the red
+     plate the key is white. A link's name keeps the plate's ink (an arrow marks it). */
+  --panel-control: var(--c-white);
+  --panel-on-control: var(--c-black);
+  --panel-control-hi: var(--c-red-light);
+  --panel-on-control-hi: var(--c-black);
+  --panel-link: var(--c-white);
+  --inset-control: var(--c-white);
+  --inset-on-control: var(--c-black);
+  --inset-control-hi: var(--c-red-light);
+  --inset-on-control-hi: var(--c-black);
+  --inset-link: var(--c-white);
+  --paper-control: var(--c-white);
+  --paper-on-control: var(--c-black);
+  --paper-control-hi: var(--c-red-light);
+  --paper-on-control-hi: var(--c-black);
+  --paper-link: var(--c-white);
+  --feature-control: var(--c-red-light);
+  --feature-on-control: var(--c-black);
+  --feature-control-hi: var(--c-white);
+  --feature-on-control-hi: var(--c-black);
+  --feature-link: var(--c-white);
+  --mark-control: var(--c-white);
+  --mark-on-control: var(--c-black);
+  --mark-control-hi: var(--c-red-soft);
+  --mark-on-control-hi: var(--c-black);
+  --mark-link: var(--c-white);
+  --alert-control: var(--c-white);
+  --alert-on-control: var(--c-black);
+  --alert-control-hi: var(--c-black);
+  --alert-on-control-hi: var(--c-white);
+  --alert-link: var(--c-white);
+  --calm-control: var(--c-white);
+  --calm-on-control: var(--c-black);
+  --calm-control-hi: var(--c-red-light);
+  --calm-on-control-hi: var(--c-black);
+  --calm-link: var(--c-white);
+  --fresh-control: var(--c-black);
+  --fresh-on-control: var(--c-white);
+  --fresh-control-hi: var(--c-red-key);
+  --fresh-on-control-hi: var(--c-white);
+  --fresh-link: var(--c-black);
+}
+
 /* Lunar Ceramic — light ceramic greys with primary blue and four muted hues */
 [data-palette='lunar-ceramic'] {
   color-scheme: light;
