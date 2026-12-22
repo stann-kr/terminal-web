@@ -114,6 +114,24 @@
   outline: 2px solid var(--focus);
   outline-offset: -4px;
 }
+/* The pointer still rests on a card that was pressed. Its light goes out once the loading cover
+   hides it (globals.css pendingCover, 200ms), or the cover would lift off a lit card and flash
+   (a touch press does the same, PRESS_COVERED_MS). */
+@media (hover: hover) {
+  .card[data-pending]:hover {
+    box-shadow: none;
+    color: inherit;
+    --ink: inherit;
+    --muted: inherit;
+    --accent: inherit;
+    --line: inherit;
+    --well: inherit;
+    --fill: inherit;
+    --on-fill: inherit;
+    --link: inherit;
+    transition: all 0s 260ms allow-discrete;
+  }
+}
 /* While the boxes are still travelling after a change of view, a box sliding under a resting pointer
    does not light up; pointing lights things again once they have landed and the pointer moves (the
    browser only re-finds what is under a still pointer when it moves, see Stage). */
@@ -415,6 +433,7 @@
   --fit: calc((100cqw - 28px) / (var(--len, 6) * .5));
   font: 700 clamp(14px, min(20px, var(--fit)), 20px)/1 var(--display);
   letter-spacing: 0;
+  white-space: nowrap;
 }
 .chipLine {
   min-width: 0;
@@ -1037,7 +1056,7 @@
   grid-template-columns: 90px minmax(0, 1fr) 190px 250px;
   align-items: start;
   overflow: hidden;
-  padding: 20px 0 20px 20px;
+  padding: 20px 0 20px 16px;
 }
 .leadMain {
   display: grid;
@@ -2570,16 +2589,7 @@
 
 /* ── The home's next session on a phone ── a short head line, two cells, the docks side by side
    with time over name. */
-.narrowOnly {
-  display: none;
-}
 @container layer (max-width: 500px) {
-  .next[data-density=hero] .wideOnly {
-    display: none;
-  }
-  .next[data-density=hero] .narrowOnly {
-    display: inline;
-  }
   .next[data-density=hero] .nextLabel {
     font-size: var(--t-xs);
     letter-spacing: .14em;

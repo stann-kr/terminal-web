@@ -89,6 +89,13 @@ export interface BoxProps {
   overlay?: ReactNode;
   /** Decoration drawn under the content (the rings), kept across content swaps. */
   decor?: ReactNode;
+  /**
+   * Put away, the box closes over its content as it was drawn: the size it had is kept and nothing
+   * is drawn afresh until it is shown again.
+   */
+  keep?: boolean;
+  /** A new number draws the content afresh with nothing leaving: the box had been emptied. */
+  opening?: number;
   as?: 'div' | 'section' | 'nav';
   label?: string;
   data?: Record<string, string | undefined>;
@@ -104,15 +111,21 @@ const place = (rect: Rect) => ({ transform: `translate(${rect.x}px, ${rect.y}px)
 /** Share of width or height a box must change by, on a change of view, to redraw its content. */
 const RESHAPE = 0.12;
 
-export function Box({ rect, visible, contentKey, children, className = '', surface, delay = 0, order = 0, origin, as: Tag = 'div', label, data, view, overlay, decor }: BoxProps) {
+export function Box({ rect, visible, contentKey, children, className = '', surface, delay = 0, order = 0, origin, as: Tag = 'div', label, data, view, overlay, decor, keep = false, opening = 0 }: BoxProps) {
   const ref = useRef<HTMLElement>(null);
   const [shape, setShape] = useState({ view, w: rect?.w ?? 0, h: rect?.h ?? 0, generation: 0 });
-  if (rect && view !== shape.view) {
+  const away = keep && !visible;
+  if (rect && view !== shape.view && away) {
+    setShape({ ...shape, view });
+  } else if (rect && view !== shape.view) {
     const reshaped = Math.abs(rect.w - shape.w) > shape.w * RESHAPE || Math.abs(rect.h - shape.h) > shape.h * RESHAPE;
     setShape({ view, w: rect.w, h: rect.h, generation: shape.generation + (reshaped && shape.w > 0 ? 1 : 0) });
   }
+  const [held, setHeld] = useState(rect);
+  if (rect && !away && (held?.w !== rect.w || held.h !== rect.h)) setHeld(rect);
+  const drawn = rect && away && held ? held : rect;
   const style = rect
-    ? ({ ...place(rect), '--cw': `${rect.w}px`, '--ch': `${rect.h}px`, '--delay': `${delay}ms`, '--order': order } as CSSProperties)
+    ? ({ ...place(rect), '--cw': `${(drawn ?? rect).w}px`, '--ch': `${(drawn ?? rect).h}px`, '--delay': `${delay}ms`, '--order': order } as CSSProperties)
     : ({ '--order': order } as CSSProperties);
   const token = origin?.token;
 
@@ -144,7 +157,7 @@ export function Box({ rect, visible, contentKey, children, className = '', surfa
       {...Object.fromEntries(Object.entries(data ?? {}).map(([key, value]) => [`data-${key}`, value]))}
     >
       {decor}
-      <Swap id={`${contentKey}:${shape.generation}`} x={rect?.x} y={rect?.y} w={rect?.w} h={rect?.h}>{children}</Swap>
+      <Swap key={opening} id={`${contentKey}:${shape.generation}`} x={rect?.x} y={rect?.y} w={drawn?.w} h={drawn?.h}>{children}</Swap>
       {overlay}
     </Tag>
   );

@@ -145,6 +145,24 @@ export function stageParentHref(state: StageState): string | null {
   return null;
 }
 
+/**
+ * The views a visit came through, the current one last; the back card leads to the one before it.
+ * Each is kept as its address reads, so a record that turns out missing (resolveMissing) is still
+ * the same step. Home is the root: arriving there starts over. So does going up from the first view
+ * of a visit that began inside the site (a file opened from a link): its list becomes the root, or
+ * BACK there would lead down into the file again, round and round.
+ */
+export function nextTrail(trail: StageState[], address: StageState): StageState[] {
+  const key = stateKey(address);
+  const last = trail[trail.length - 1];
+  if (stateKey(last) === key) return trail;
+  if (address.view === 'home') return [address];
+  const earlier = trail[trail.length - 2];
+  if (earlier) return stateKey(earlier) === key ? trail.slice(0, -1) : [...trail.slice(-8), address];
+  const up = stageParentHref(last);
+  return up && stateKey(stageStateFromUrl(up)) === key ? [address] : [last, address];
+}
+
 // ─── Carrier memory ────────────────────────────────────────────────────────────────────────────
 // Every event and artist has one element on the stage that grows into its detail. When the click
 // that opens a detail starts somewhere else (the next-session plate, a lineup slot, a record row),

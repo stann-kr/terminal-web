@@ -4,7 +4,7 @@ import { act,cleanup,render,screen } from '@testing-library/react';
 import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
 import { useDisplayPolicy } from '../features/display/useDisplayPolicy';
 import { DataActivity } from '../features/display/Display';
-import { PENDING_LIMIT_MS,PRESS_DELAY_MS,PRESS_HOLD_MS,PRESS_SLOP_PX,useNavigationPending,useTouchPress } from '../features/shell/useConsoleMotion';
+import { PENDING_LIMIT_MS,PRESS_COVERED_MS,PRESS_DELAY_MS,PRESS_HOLD_MS,PRESS_SLOP_PX,useNavigationPending,useTouchPress } from '../features/shell/useConsoleMotion';
 
 class Media extends EventTarget {
   matches=false;
@@ -159,15 +159,18 @@ describe('navigation pending',()=>{
     act(()=>{ vi.advanceTimersByTime(PENDING_LIMIT_MS); });
     expect(link).not.toHaveAttribute('data-pending');
   });
-  it('keeps a touch press lit while its view is still on the way',()=>{
+  it('lets a touch press go once the loading cover hides it, so it is not lit again as the cover lifts',()=>{
     const view=render(<Routed location="/?"/>);
     const link=screen.getByRole('link',{name:'TRM-03'});
     pointer(link,'pointerdown');pointer(link,'pointerup');
     act(()=>{ link.click(); });
-    act(()=>{ vi.advanceTimersByTime(PRESS_HOLD_MS*3); });
+    act(()=>{ vi.advanceTimersByTime(PRESS_COVERED_MS-1); });
     expect(link).toHaveAttribute('data-pressed');
-    view.rerender(<Routed location="/events/TRM-03?"/>);
-    act(()=>{ vi.advanceTimersByTime(PRESS_HOLD_MS); });
+    act(()=>{ vi.advanceTimersByTime(1); });
     expect(link).not.toHaveAttribute('data-pressed');
+    expect(link).toHaveAttribute('data-pending');
+    expect(link.style.transition).toBe('');
+    view.rerender(<Routed location="/events/TRM-03?"/>);
+    expect(link).not.toHaveAttribute('data-pending');
   });
 });

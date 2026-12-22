@@ -149,6 +149,46 @@ describe('stage shell', () => {
     expect(direct.container.querySelector('#stage')).not.toHaveAttribute('data-moving');
   });
 
+  it('ends at the home when a file was opened directly: BACK never leads back down, nor to an address with no record', () => {
+    const back = (container: HTMLElement) => within(container.querySelector<HTMLElement>('[data-back]')!).getByRole('link').getAttribute('href');
+    for (const [start, way] of [
+      ['/events/OLD', ['/events', '/']],
+      ['/events/TRM-03/request', ['/events/TRM-03', '/events', '/']],
+      ['/artists/appearance:OLD:PUBLIC', ['/artists', '/']],
+      ['/events/NOPE', ['/']],
+      ['/artists/nobody', ['/']],
+    ] as const) {
+      navigation.pathname = start;
+      const { container, go } = shell([past, upcoming]);
+      const walked: (string | null)[] = [];
+      while (walked.length < 6 && walked.at(-1) !== '/') {
+        walked.push(back(container));
+        if (walked.at(-1) !== '/') go(walked.at(-1)!);
+      }
+      expect(walked, start).toEqual(way);
+      cleanup();
+    }
+  });
+
+  it('puts the reader back where they were on BACK, and at the top on any other way in', () => {
+    const { container, go } = shell([past, upcoming]);
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(((to: ScrollToOptions) => { Object.defineProperty(window, 'scrollY', { configurable: true, value: to.top }); }) as typeof window.scrollTo);
+    const press = (scope: string, name: RegExp | string) => fireEvent.click(within(container.querySelector<HTMLElement>(scope)!).getByRole('link', { name }));
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 640 });
+    press('[data-plate=events]', /TERMINAL \[03\]/);
+    go('/events/TRM-03');
+    expect(window.scrollY).toBe(0);
+    press('[data-back]', '이전 화면으로: 홈');
+    go('/');
+    expect(window.scrollY).toBe(640);
+    press('[data-plate=events]', /TERMINAL \[03\]/);
+    go('/events/TRM-03');
+    press('[data-home]', '홈으로');
+    go('/');
+    expect(window.scrollY).toBe(0);
+    scroll.mockRestore();
+  });
+
   it('makes every plate but the open one a single link, with its cells as cards of their own', () => {
     const { container, go } = shell([past, upcoming]);
     const face = (id: string) => plate(container, id).querySelector(':scope > [data-layer=current] > *');
@@ -221,6 +261,9 @@ describe('stage views', () => {
     go('/events');
     expect(item(container, 'event:OLD')).toBe(row);
     expect(row).toHaveAttribute('data-mode', 'row');
+    // Closing, the file keeps what it showed: nothing is drawn afresh in a box on its way out.
+    expect(title.isConnected).toBe(true);
+    expect(title.closest('[data-layer]')).toHaveAttribute('data-layer', 'current');
     expect(detail(container, 'event:OLD')).toHaveAttribute('data-mode', 'closed');
     expect(detail(container, 'event:OLD')).toHaveAttribute('data-visible', 'false');
   });
@@ -402,8 +445,10 @@ describe('stage views', () => {
     const sizes = merch.querySelector('dl[aria-label="사이즈"]')!;
     expect(Array.from(sizes.querySelectorAll('dt'), dt => dt.textContent)).toEqual(['L', 'XL']);
     const ways = within(merch).getAllByRole('listitem').map(item => item.textContent);
-    expect(ways[0]).toMatch(/현장 판매.*FAUST SEOUL 인포/);
+    expect(ways[0]).toMatch(/현장 판매.*이벤트 현장 인포/);
     expect(ways[1]).toMatch(/인스타그램 DM/);
+    // The sale goes on after the night it was made for: no date that passes.
+    expect(ways.join()).not.toMatch(/\d+월 \d+일/);
     const lead = within(merch).getByRole('link', { name: /Signal Tee 뒷면 펄스 프린트 클로즈업/ });
     const chooser = within(merch).getByRole('group', { name: '사진 고르기' });
     fireEvent.click(within(chooser).getByRole('button', { name: /앞면/ }));
@@ -411,6 +456,13 @@ describe('stage views', () => {
     expect(within(chooser).getByRole('button', { name: /앞면/ })).toHaveAttribute('aria-pressed', 'true');
     expect(within(merch).getByRole('link', { name: /DM으로 문의\s*@terminal\.signal/ })).toHaveAttribute('target', '_blank');
     expect(merch).not.toHaveTextContent(/계좌번호/);
+  });
+
+  it('notes the latest session on the card of an artist with no set to come', () => {
+    const later = { ...past, id: 'LATER', date: '2025-09-05', artists: [artist('AGAIN', 'STANN LUMO')] };
+    const { container, go } = shell([{ ...past, id: 'TRM-01', artists: [artist('01-A', 'STANN LUMO')] }, { ...later, id: 'TRM-02', artists: [artist('02-A', 'STANN LUMO')] }]);
+    go('/artists');
+    expect(container.querySelector('[data-item^="artist:"]')).toHaveTextContent('최근 TRM-02');
   });
 
   it('shows no language switch for a text in one language', () => {
@@ -453,8 +505,8 @@ describe('stage views', () => {
     fireEvent.change(form().getByLabelText(/^이름/), { target: { value: 'Example' } });
     fireEvent.change(form().getByRole('textbox', { name: /인스타그램 ID/ }), { target: { value: 'example' } });
     go('/about');
-    // Let the leaving layer and the closed file release the actual form instance.
-    await act(() => new Promise(resolve => setTimeout(resolve, 750)));
+    // Let the closed file rest (DETAIL_REST_MS): it releases the actual form instance.
+    await act(() => new Promise(resolve => setTimeout(resolve, 950)));
     go('/events/TRM-03/request');
     expect(form().getByLabelText(/초대 코드/)).toHaveValue('CODE');
     expect(form().getByLabelText(/^이름/)).toHaveValue('Example');

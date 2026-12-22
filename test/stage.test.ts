@@ -267,10 +267,14 @@ describe('stage layout', () => {
     expect(chips.h).toBeLessThan(narrow.h);
     expect(Math.round(layout.plates.log.rect.h)).toBe(m.natural.chip);
     // The next-session chip keeps room for its wordmark bar over the session line; a phone's band is
-    // the back bar alone.
+    // the back bar with the key straight home at its end, or alone when it leads home itself.
     expect(layout.plates.next.mode).toBe('chip');
     expect(Math.round(layout.plates.next.rect.h)).toBe(m.natural.nextChip);
-    expect(layout.home).toBeNull();
+    expect(layout.home!).toMatchObject({ y: 0, h: m.natural.back, x: narrow.w - layout.home!.w });
+    expect(layout.home!.w).toBeGreaterThanOrEqual(44);
+    expect(layout.back!.x + layout.back!.w).toBeLessThan(layout.home!.x);
+    const alone = computeLayout(stageStateFromUrl('/events'), narrow, { viewportW: 390, items: items(), backsHome: true });
+    expect([alone.home, alone.back!.w]).toEqual([null, narrow.w]);
     expect(Math.round(layout.back!.h)).toBe(m.natural.back);
     expect(layout.sheets[0].h).toBe(narrow.h);
   });
