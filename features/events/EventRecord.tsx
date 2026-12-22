@@ -12,7 +12,7 @@ import {
   profileForAppearance,
   artistHref,
 } from '@/features/artists/model';
-import { accessAvailability, eventHref, isSlotOn, runningOrder, startClock, venueMapHref } from './model';
+import { accessAvailability, dayLabel, eventHref, isSlotOn, runningOrder, shortWhen, startClock, venueMapHref } from './model';
 import styles from './events.module.css';
 
 export function EventFacts({
@@ -26,7 +26,7 @@ export function EventFacts({
     {
       label: 'DATE / TIME',
       rows: [
-        ['날짜', event.date],
+        ['날짜', dayLabel(event)],
         ...(startClock(event) ? [['시작 / KST', startClock(event)]] : []),
       ],
     },
@@ -57,7 +57,7 @@ export function EventFacts({
   return (
     <Facts
       rows={[
-        ['일시 / KST', [event.date, startClock(event)].filter(Boolean).join(' · ')],
+        ['일시 / KST', shortWhen(event)],
         ['장소', event.venue],
         ['지역', event.district],
         ['좌표', event.coords],

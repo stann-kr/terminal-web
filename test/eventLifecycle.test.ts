@@ -147,7 +147,7 @@ describe('event lifecycle', () => {
     expect(dayMark(open, new Date('2027-03-01T12:00:00+09:00'))).toBe('D-5');
     expect(dayMark(open, lastMinute)).toBe('D-DAY');
     // An unset time is left out, never printed.
-    expect([shortWhen(open), fullWhen(open), formatEventDate(open)]).toEqual(['03-06 (토)', '2027-03-06', 'Mar 06, 2027']);
+    expect([shortWhen(open), fullWhen(open), formatEventDate(open)]).toEqual(['2027-03-06 (토)', '2027-03-06 (토)', 'Mar 06, 2027']);
     expect(eventStructuredData(open).startDate).toBe('2027-03-06');
     expect(sessionsCalendar([open], 'https://terminal.stann.kr')).toContain('DTSTART;VALUE=DATE:20270306\r\n');
   });
