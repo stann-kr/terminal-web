@@ -525,27 +525,38 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent 48%, #000 76%);
   mask-image: linear-gradient(to bottom, transparent 48%, #000 76%);
 }
-/* The grain under low rings: light from the plate's foot in its own ink, cut by a noise tile. As in the
-   [04] teaser, the grain shimmers (the tile jumps eight times a second) while the light swells and sinks
-   over three rings each way. Still for reduced motion. */
-.grain {
+/* The grain under low rings: light from the plate's foot in its own ink, cut by a noise tile. Three layers of
+   it melt into one another: each swells and fades over one ring period, a third apart, and takes a new
+   place in the tile while unseen. With cosine fades three layers add up to an even light and an even
+   coarseness, so nothing blinks. Over that the whole light swells and sinks, three rings each way, as in
+   the [04] teaser. Reduced motion shows one layer, still. */
+.grain, .grain > i {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.grain > i {
   background: linear-gradient(to bottom, transparent 40%, color-mix(in srgb, var(--ink) 46%, transparent));
   -webkit-mask-image: url('./grain.png');
   mask-image: url('./grain.png');
   -webkit-mask-size: 220px;
   mask-size: 220px;
 }
+.grain > i + i {
+  display: none;
+}
 :is(.rings, .grain)[data-under] {
   z-index: -1;
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .rings { animation: ringOut var(--ring-period) linear infinite; }
-  .grain {
-    animation: grainShift 1s step-end infinite, grainLight calc(var(--ring-period) * 3) ease-in-out infinite alternate;
+  .grain { animation: grainLight calc(var(--ring-period) * 3) ease-in-out infinite alternate; }
+  .grain > i + i { display: block; }
+  .grain > i {
+    animation: grainMelt var(--ring-period) cubic-bezier(.37, 0, .63, 1) infinite, grainShift calc(var(--ring-period) * 4) step-end infinite;
   }
+  .grain > i:nth-child(2) { animation-delay: calc(var(--ring-period) * -4 / 3); }
+  .grain > i:nth-child(3) { animation-delay: calc(var(--ring-period) * -8 / 3); }
 }
 /* Defined here, not in globals: a CSS module renames the keyframes it names, so they must live beside
    their use. --ring-phase itself is registered globally (@property) so it can be animated. */
@@ -553,16 +564,16 @@
   from { --ring-phase: 0px; }
   to { --ring-phase: 18px; }
 }
-/* Whole-pixel jumps within the 220px tile, none near the one before it, so no drift can be read. */
+@keyframes grainMelt {
+  0%, 100% { opacity: 0; }
+  50% { opacity: .8; }
+}
+/* One place per swell, in whole pixels of the 220px tile; the layers never hold the same place at once. */
 @keyframes grainShift {
   0% { -webkit-mask-position: 0 0; mask-position: 0 0; }
-  12.5% { -webkit-mask-position: 97px 61px; mask-position: 97px 61px; }
-  25% { -webkit-mask-position: 31px 158px; mask-position: 31px 158px; }
-  37.5% { -webkit-mask-position: 173px 43px; mask-position: 173px 43px; }
-  50% { -webkit-mask-position: 67px 119px; mask-position: 67px 119px; }
-  62.5% { -webkit-mask-position: 149px 187px; mask-position: 149px 187px; }
-  75% { -webkit-mask-position: 19px 83px; mask-position: 19px 83px; }
-  87.5% { -webkit-mask-position: 127px 139px; mask-position: 127px 139px; }
+  25% { -webkit-mask-position: 97px 61px; mask-position: 97px 61px; }
+  50% { -webkit-mask-position: 31px 158px; mask-position: 31px 158px; }
+  75% { -webkit-mask-position: 173px 103px; mask-position: 173px 103px; }
 }
 @keyframes grainLight {
   from { opacity: .45; }
