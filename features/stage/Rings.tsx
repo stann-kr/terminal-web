@@ -15,7 +15,7 @@ const EASE = 0.04;
  * (fractions of the plate) and leans after the pointer wherever it is on the page, catching up
  * slowly. Still for reduced motion, touch-only pointers and forced colours.
  *
- * `at.low`: for a plate whose lower part is empty. The rings fade in below its text, over a still
+ * `at.low`: for a plate whose lower part is empty. The rings fade in below its text, over a
  * grain lit from below.
  *
  * `under`: drawn inside a card (which isolates), between the card's hover fill and its print, so the

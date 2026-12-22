@@ -525,7 +525,9 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent 48%, #000 76%);
   mask-image: linear-gradient(to bottom, transparent 48%, #000 76%);
 }
-/* The grain under low rings: light from the plate's foot in its own ink, cut by one still noise tile. */
+/* The grain under low rings: light from the plate's foot in its own ink, cut by a noise tile. As in the
+   [04] teaser, the grain shimmers (the tile jumps eight times a second) while the light swells and sinks
+   over three rings each way. Still for reduced motion. */
 .grain {
   position: absolute;
   inset: 0;
@@ -541,12 +543,30 @@
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .rings { animation: ringOut var(--ring-period) linear infinite; }
+  .grain {
+    animation: grainShift 1s step-end infinite, grainLight calc(var(--ring-period) * 3) ease-in-out infinite alternate;
+  }
 }
 /* Defined here, not in globals: a CSS module renames the keyframes it names, so they must live beside
    their use. --ring-phase itself is registered globally (@property) so it can be animated. */
 @keyframes ringOut {
   from { --ring-phase: 0px; }
   to { --ring-phase: 18px; }
+}
+/* Whole-pixel jumps within the 220px tile, none near the one before it, so no drift can be read. */
+@keyframes grainShift {
+  0% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  12.5% { -webkit-mask-position: 97px 61px; mask-position: 97px 61px; }
+  25% { -webkit-mask-position: 31px 158px; mask-position: 31px 158px; }
+  37.5% { -webkit-mask-position: 173px 43px; mask-position: 173px 43px; }
+  50% { -webkit-mask-position: 67px 119px; mask-position: 67px 119px; }
+  62.5% { -webkit-mask-position: 149px 187px; mask-position: 149px 187px; }
+  75% { -webkit-mask-position: 19px 83px; mask-position: 19px 83px; }
+  87.5% { -webkit-mask-position: 127px 139px; mask-position: 127px 139px; }
+}
+@keyframes grainLight {
+  from { opacity: .45; }
+  to { opacity: 1; }
 }
 @media (forced-colors: active) {
   .rings, .grain { display: none; }
