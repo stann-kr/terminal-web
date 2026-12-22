@@ -182,6 +182,7 @@ function Teaser({ poster, video, name }: { poster: string; video?: string; name:
           aria-label={`${name} 티저 영상`}
           controls
           autoPlay
+          loop
           playsInline
           onError={() => { setPlaying(false); setFailed(true); }}
         />
