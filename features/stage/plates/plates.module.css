@@ -182,7 +182,7 @@
   font: 600 var(--t-md)/1.3 var(--sans);
 }
 .columnHead b {
-  color: var(--accent);
+  color: var(--ink);
   font: 700 var(--t-xl)/1 var(--display);
   letter-spacing: .02em;
   text-transform: uppercase;
@@ -310,7 +310,7 @@
   outline: none;
 }
 .bandLabel {
-  color: var(--accent);
+  color: var(--ink);
   font: 700 var(--t-xl)/1 var(--display);
   letter-spacing: .02em;
   text-transform: uppercase;

@@ -3,6 +3,7 @@ import type { useEvents } from '@/features/events/data';
 import type { Surface } from '@/features/ui/Ui';
 import type { StageData } from '../data';
 import type { PlateMode, Rect } from '../layout';
+import type { RingSpot } from '../Rings';
 import type { PlateId, StageState } from '../state';
 import { NextPlate } from './NextPlate';
 import { EventsPlate } from './EventsPlate';
@@ -21,7 +22,7 @@ export interface PlateProps {
   /** The plate's arrival rect on the stage; null before the stage is laid out. */
   size: Rect | null;
   /** Set when this plate is the view's focal plate: where its rings sit (fractions of its card). */
-  rings?: { x: number; y: number };
+  rings?: RingSpot;
 }
 
 const PLATES: Record<PlateId, (props: PlateProps) => React.ReactNode> = {

@@ -521,7 +521,22 @@
   -webkit-mask-image: radial-gradient(circle at var(--rx) var(--ry), #000 0 30%, transparent 70%);
   mask-image: radial-gradient(circle at var(--rx) var(--ry), #000 0 30%, transparent 70%);
 }
-.rings[data-under] {
+.rings[data-low] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 48%, #000 76%);
+  mask-image: linear-gradient(to bottom, transparent 48%, #000 76%);
+}
+/* The grain under low rings: light from the plate's foot in its own ink, cut by one still noise tile. */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 40%, color-mix(in srgb, var(--ink) 46%, transparent));
+  -webkit-mask-image: url('./grain.png');
+  mask-image: url('./grain.png');
+  -webkit-mask-size: 220px;
+  mask-size: 220px;
+}
+:is(.rings, .grain)[data-under] {
   z-index: -1;
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
@@ -534,7 +549,7 @@
   to { --ring-phase: 18px; }
 }
 @media (forced-colors: active) {
-  .rings { display: none; }
+  .rings, .grain { display: none; }
 }
 
 /* ── Scroll cue: an icon key at the foot of the window while sheets lie below ──

@@ -10,10 +10,13 @@ import { Clock } from '@/features/shell/Clock';
 import { Action, Arrow, BrandText, Chip, Facts, Loading, StateNotice } from '@/features/ui/Ui';
 import { FitStack } from '../FitStack';
 import { FitTitle } from '../FitTitle';
-import { Rings } from '../Rings';
+import { Rings, type RingSpot } from '../Rings';
 import { PlateStatus } from './faces';
 import type { PlateProps } from './Plates';
 import styles from './plates.module.css';
+
+/** Where the rings sit once the lineup fills the plate's lower part: faint, behind the top, without the grain. */
+const RINGS_OVER_LINEUP: RingSpot = { x: 0.86, y: 0.3 };
 
 /**
  * The console's own plate: the TERMINAL wordmark and the readouts ride on top of it everywhere,
@@ -124,7 +127,7 @@ function NextSession({ event, events, mode, now, rings }: { event: TerminalEvent
       aria-label={`${spoken} ${sessionShort(event.session)}${subtitle ? ` ${subtitle}` : ''}${playing.length ? `, 시간표 기준 지금 순서 ${playing.map((artist) => artist.name).join(', ')}` : ''}${accessOpen ? ', 게스트 신청 접수 중' : ''} 상세 보기`}
       scroll={false}
     >
-      {rings && <Rings at={rings} under />}
+      {rings && <Rings at={rings.low && artists.length ? RINGS_OVER_LINEUP : rings} under />}
       <FitStack as="span" className={styles.parts}>
         <span className={styles.part} data-priority="0">
           <span className={styles.nextHead} aria-hidden="true">

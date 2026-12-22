@@ -249,7 +249,7 @@ export function SessionFile({ event, state, data }: { event: TerminalEvent; stat
           ) : teaser ? (
             <Teaser key={teaser} poster={teaser} video={event.teaserUrl} name={sessionShort(event.session)} />
           ) : (
-            <StateNotice title="공연표 공개 전입니다" className={styles.columnNotice}>출연진과 시간표는 공개되는 대로 이곳에 표시됩니다.</StateNotice>
+            <StateNotice title="공연표 공개 전입니다" className={styles.columnNotice} />
           )}
         </div>
       </section>
@@ -289,7 +289,7 @@ export function SessionFile({ event, state, data }: { event: TerminalEvent; stat
               paragraphs={invitation.length ? [...briefing, '초대 안내', ...invitation] : briefing}
               language={language}
               label="이벤트 소개"
-              empty="이벤트 소개는 공개되는 대로 이곳에 표시됩니다."
+              empty="공개 전입니다."
               more
             />
           </section>

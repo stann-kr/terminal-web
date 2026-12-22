@@ -1,3 +1,4 @@
+import type { RingSpot } from './Rings';
 import { PLATE_ORDER, type PlateId } from './state';
 
 /**
@@ -31,8 +32,9 @@ export interface StageConfig {
   /**
    * Each view's focal plate carries the concentric rings (an ambient drift that leans after the
    * pointer): where they sit (`plate`, or the open `detail`) and their home centre as fractions of it.
+   * `low`: they keep to the plate's empty lower part, over a grain lit from below, clear of its text.
    */
-  rings: Partial<Record<ViewName, { plate: PlateId | 'detail'; at: { x: number; y: number } }>>;
+  rings: Partial<Record<ViewName, { plate: PlateId | 'detail'; at: RingSpot }>>;
   /** Where the plate chips sit in flow (scrolling) mode. */
   flowChips: 'top' | 'bottom';
   /** Frame padding around the stage, px. */
@@ -83,9 +85,9 @@ export const stageConfig: StageConfig = {
     home: row(homeNext, homeCalls, homeDirectory),
   },
   rings: {
-    home: { plate: 'next', at: { x: 0.86, y: 0.3 } },
-    session: { plate: 'detail', at: { x: 0.16, y: 0.3 } },
-    artist: { plate: 'detail', at: { x: 0.14, y: 0.35 } },
+    home: { plate: 'next', at: { x: 0.8, y: 0.76, low: true } },
+    session: { plate: 'detail', at: { x: 0.8, y: 0.76, low: true } },
+    artist: { plate: 'detail', at: { x: 0.8, y: 0.76, low: true } },
     signal: { plate: 'signal', at: { x: 0.82, y: 0.17 } },
   },
   flowChips: 'top',

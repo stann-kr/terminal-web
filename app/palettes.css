@@ -22,7 +22,8 @@
  */
 
 /* Warm Black — the [04] poster: near-black with one warm white, its grey steps and NASA red.
-   Red is for "now" (live, the call, the pointer); every other plate steps by brightness only. */
+   Red is for "now" (live, the call, the pointer); every other plate steps by brightness only. Solid
+   white is for what can be pressed or is chosen: a label band (fill) is a grey step, not white. */
 [data-palette='warm-black'] {
   color-scheme: dark;
   /* Source colours (the [04] poster's colour table). */
@@ -57,8 +58,9 @@
   --panel-ink: var(--c-white);
   --panel-muted: var(--c-grey);
   --panel-accent: var(--c-red-light);
-  --panel-fill: var(--c-white);
-  --panel-on-fill: var(--c-black);
+  --panel-fill: var(--c-star);
+  --panel-on-fill: var(--c-white);
+  --panel-on-fill-muted: var(--c-mist);
   --panel-hi: var(--c-white);
   --panel-on-hi: var(--c-black);
   --panel-danger: var(--c-red-light);
@@ -67,8 +69,9 @@
   --inset-ink: var(--c-white);
   --inset-muted: var(--c-grey);
   --inset-accent: var(--c-red-light);
-  --inset-fill: var(--c-white);
-  --inset-on-fill: var(--c-black);
+  --inset-fill: var(--c-star);
+  --inset-on-fill: var(--c-white);
+  --inset-on-fill-muted: var(--c-mist);
   --inset-hi: var(--c-white);
   --inset-on-hi: var(--c-black);
   --inset-danger: var(--c-red-light);
@@ -77,8 +80,9 @@
   --paper-ink: var(--c-white);
   --paper-muted: var(--c-grey);
   --paper-accent: var(--c-red-light);
-  --paper-fill: var(--c-white);
-  --paper-on-fill: var(--c-black);
+  --paper-fill: var(--c-star);
+  --paper-on-fill: var(--c-white);
+  --paper-on-fill-muted: var(--c-mist);
   --paper-hi: var(--c-white);
   --paper-on-hi: var(--c-black);
   --paper-danger: var(--c-red-light);
@@ -88,8 +92,9 @@
   --feature-ink: var(--c-white);
   --feature-muted: var(--c-grey);
   --feature-accent: var(--c-red-light);
-  --feature-fill: var(--c-white);
-  --feature-on-fill: var(--c-black);
+  --feature-fill: var(--c-star);
+  --feature-on-fill: var(--c-white);
+  --feature-on-fill-muted: var(--c-mist);
   --feature-hi: var(--c-white);
   --feature-on-hi: var(--c-black);
   --feature-danger: var(--c-red-light);
@@ -98,8 +103,9 @@
   --mark-ink: var(--c-white);
   --mark-muted: var(--c-mist);
   --mark-accent: var(--c-white);
-  --mark-fill: var(--c-white);
-  --mark-on-fill: var(--c-black);
+  --mark-fill: var(--c-ccd);
+  --mark-on-fill: var(--c-white);
+  --mark-on-fill-muted: var(--c-mist);
   --mark-hi: var(--c-white);
   --mark-on-hi: var(--c-black);
   --mark-danger: var(--c-white);
@@ -118,8 +124,9 @@
   --calm-ink: var(--c-white);
   --calm-muted: var(--c-mist);
   --calm-accent: var(--c-white);
-  --calm-fill: var(--c-white);
-  --calm-on-fill: var(--c-black);
+  --calm-fill: var(--c-star);
+  --calm-on-fill: var(--c-white);
+  --calm-on-fill-muted: var(--c-mist);
   --calm-hi: var(--c-white);
   --calm-on-hi: var(--c-black);
   --calm-danger: var(--c-white);
