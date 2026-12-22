@@ -445,7 +445,7 @@ describe('stage views', () => {
     const sizes = merch.querySelector('dl[aria-label="사이즈"]')!;
     expect(Array.from(sizes.querySelectorAll('dt'), dt => dt.textContent)).toEqual(['L', 'XL']);
     const ways = within(merch).getAllByRole('listitem').map(item => item.textContent);
-    expect(ways[0]).toMatch(/현장 판매.*이벤트 현장 인포/);
+    expect(ways[0]).toMatch(/FAUST 상시 판매.*FAUST SEOUL 인포/);
     expect(ways[1]).toMatch(/인스타그램 DM/);
     // The sale goes on after the night it was made for: no date that passes.
     expect(ways.join()).not.toMatch(/\d+월 \d+일/);
