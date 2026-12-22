@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import type { HostView } from '@/lib/gate/hostView';
 import { inviteHref } from '@/features/access/invite';
 import { SITE_ORIGIN, sessionNamesBrand } from '@/features/events/metadata';
-import { sessionShort } from '@/features/events/model';
+import { fullWhen, sessionShort } from '@/features/events/model';
 import { ApiError, errorMessage, postJson } from '@/features/ui/http';
 import { useShareLink, type ShareState } from '@/features/ui/share';
 import { Action, BrandText, Facts, Loading, PageHeading, Panel, StateNotice, ui } from '@/features/ui/Ui';
@@ -147,7 +147,7 @@ function HostPlates({ view, artistId, token, stale }: {
           <div className={styles.facts}>
             <Facts
               rows={[
-                ['일시', `${view.event.date} ${view.event.time}`],
+                ['일시', fullWhen(view.event)],
                 ['장소', view.event.venue],
               ]}
             />

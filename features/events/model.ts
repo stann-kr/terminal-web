@@ -1,5 +1,5 @@
 import type { Artist, TerminalEvent } from '@/lib/events/types';
-import { getArchivedOrElapsedEvents, getEventDateTime, getFutureUpcomingEvent, getLiveEvents, getRequestWindowState, getSlotTimes, isDateTba, isPublicArtist, withEffectiveEventStatus } from '@/lib/events/lifecycle';
+import { getArchivedOrElapsedEvents, getEventDateTime, getEventDay, getFutureUpcomingEvent, getLiveEvents, getRequestWindowState, getSlotTimes, isDateTba, isPublicArtist, isTimeTba, withEffectiveEventStatus } from '@/lib/events/lifecycle';
 import { accessCloseMinutes, accessWindowDays } from '@/lib/gate/requestPolicy';
 import aboutContent from '@/features/about/content.json';
 
@@ -61,6 +61,7 @@ export function accessAvailability(event: TerminalEvent, events: TerminalEvent[]
   if (event.status !== 'UPCOMING') return { canRequest: false, message: event.status === 'ARCHIVED' ? '이 이벤트의 접수는 종료되었습니다.' : '진행 중인 이벤트는 접수할 수 없습니다.' };
   if (target?.id !== event.id) return { canRequest: false, message: '현재는 가장 가까운 예정 이벤트만 접수합니다.' };
   if (isDateTba(event)) return { canRequest: false, message: '날짜가 정해지면 게스트 신청을 받습니다.' };
+  if (isTimeTba(event)) return { canRequest: false, message: '시작 시간이 정해지면 게스트 신청을 받습니다.' };
   const days = accessWindowDays(event);
   const closeMinutes = accessCloseMinutes(event);
   const window = getRequestWindowState(event, days, now, closeMinutes);
@@ -84,7 +85,7 @@ const kstDay = (time: number) => Math.floor((time + KST_OFFSET_MS) / 86_400_000)
 export function dayMark(event: TerminalEvent, now: Date) {
   if (event.status === 'LIVE') return 'LIVE';
   if (event.status === 'ARCHIVED') return 'ARCHIVE';
-  const start = getEventDateTime(event).getTime();
+  const start = (isTimeTba(event) ? getEventDay(event) : getEventDateTime(event)).getTime();
   if (!Number.isFinite(start)) return 'TBA';
   const days = kstDay(start) - kstDay(now.getTime());
   return days <= 0 ? 'D-DAY' : `D-${days}`;
@@ -103,11 +104,17 @@ export function venueMapHref(event: Pick<TerminalEvent, 'venue' | 'district'>) {
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
-/** `11-28 (토) 23:00`: the month and day with the weekday, and the start time. */
+/** The start time as the clock reads it (`23:00`), or nothing while it is TBA: an unset time is left out, not printed. */
+export const startClock = (event: Pick<TerminalEvent, 'time'>) => event.time === 'TBA' ? '' : event.time.replace(' KST', '');
+/** `2026-11-28 23:00 KST`, or the date alone while the time is TBA. */
+export const fullWhen = (event: Pick<TerminalEvent, 'date' | 'time'>, separator = ' ') =>
+  [event.date, startClock(event) && `${startClock(event)} KST`].filter(Boolean).join(separator);
+
+/** `11-28 (토) 23:00`: the month and day with the weekday, and the start time once it is set. */
 export function shortWhen(event: TerminalEvent) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event.date);
-  const time = event.time.replace(' KST', '');
-  if (!match) return isDateTba(event) ? 'TBA' : `${event.date} ${time}`.trim();
+  const time = startClock(event);
+  if (!match) return `${event.date} ${time}`.trim();
   const day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay();
   return `${match[2]}-${match[3]} (${WEEKDAYS[day]}) ${time}`.trim();
 }

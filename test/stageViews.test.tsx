@@ -334,6 +334,22 @@ describe('stage views', () => {
     expect(within(order).queryByRole('link', { name: /타임테이블/ })).not.toBeInTheDocument();
   });
 
+  it('holds the running order’s place with the teaser: the poster is a picture, the video plays from its key alone', () => {
+    const teaser = { posterUrl: 'https://media.stann.kr/terminal/poster.jpg', teaserUrl: 'https://media.stann.kr/terminal/teaser.mp4' };
+    const { container, go } = shell([{ ...upcoming, ...teaser, time: 'TBA', artists: [] }]);
+    go('/events/TRM-03');
+    const session = detail(container, 'event:TRM-03');
+    const slot = within(within(session).getByRole('region', { name: '티저' }));
+    expect(session).not.toHaveTextContent('TBA');
+    expect(slot.getByRole('img', { name: /티저 포스터/ }).closest('a, button')).toBeNull();
+    fireEvent.click(slot.getByRole('button', { name: '티저 영상 보기' }));
+    const video = slot.getByLabelText(/티저 영상/);
+    expect(video).toHaveAttribute('src', teaser.teaserUrl);
+    fireEvent.error(video);
+    expect(slot.getByRole('alert')).toBeInTheDocument();
+    expect(slot.getByRole('img', { name: /티저 포스터/ })).toBeInTheDocument();
+  });
+
   it('offers the language only where a text comes in two, and reads the browser’s language first', () => {
     const bilingualEvent = { ...past, subtitle: 'A Voyage to the Unknown Sector.', stage: { ko: '방향', en: 'Bearing' }, description: { ko: '한국어 소개\n둘째 줄\n\n다음 문단', en: 'English briefing\nSecond line\n\nNext paragraph' } };
     const { container, go } = shell([bilingualEvent]);

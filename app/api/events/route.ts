@@ -7,7 +7,7 @@ import {
 } from '@/lib/events/d1EventReadRepository';
 import { toPublicEvents } from '@/lib/events/publicEvents';
 import { getDb } from '@/lib/db/client';
-import { getEventDateTime } from '@/lib/events/lifecycle';
+import { getEventSortTime } from '@/lib/events/lifecycle';
 import type { EventStatus } from '@/lib/events/types';
 
 const EVENT_STATUSES = new Set<EventStatus>(['UPCOMING', 'LIVE', 'ARCHIVED']);
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
       .filter((event) => statusFilter === undefined || event.status === statusFilter);
 
     if (statusFilter === 'UPCOMING') {
-      result.sort((a, b) => getEventDateTime(a).getTime() - getEventDateTime(b).getTime());
+      result.sort((a, b) => getEventSortTime(a) - getEventSortTime(b) || a.id.localeCompare(b.id));
     }
 
     return NextResponse.json(result, { headers: { 'Cache-Control': 'no-store' } });

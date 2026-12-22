@@ -15,7 +15,7 @@ import {
   selectEvent,
 } from '../lib/events/lifecycle';
 import type { EventStatus, TerminalEvent } from '../lib/events/types';
-import { dayMark, eventSubtitle, sessionShort, venueMapHref } from '../features/events/model';
+import { accessAvailability, dayMark, eventSubtitle, fullWhen, sessionShort, shortWhen, venueMapHref } from '../features/events/model';
 import { calendarSubscribeHref, sessionsCalendar } from '../features/events/calendar';
 import { eventStructuredData, jsonLd } from '../features/events/metadata';
 
@@ -130,6 +130,26 @@ describe('event lifecycle', () => {
     expect(formatEventDate(tba)).toBe('TBA');
     expect(dayMark(tba, now)).toBe('TBA');
     expect(getEventBoundaryTimes([tba], 30)).toEqual([]);
+  });
+
+  it('keeps a dated event whose start time is TBA upcoming until its KST day is over, with requests closed', () => {
+    const open = event('TRM-04', '2027-03-06', 'TBA', 'UPCOMING');
+    const later = event('TRM-05', '2027-03-07', '23:00 KST', 'UPCOMING');
+    const undated = event('TRM-06', 'TBA', 'TBA', 'UPCOMING');
+    const dayEnd = new Date('2027-03-07T00:00:00+09:00');
+    const lastMinute = new Date(dayEnd.getTime() - 60_000);
+
+    expect(getEffectiveEventStatus(open, lastMinute)).toBe('UPCOMING');
+    expect(getEffectiveEventStatus(open, dayEnd)).toBe('ARCHIVED');
+    expect(getEventBoundaryTimes([open], 30)).toEqual([dayEnd.getTime()]);
+    expect(getFutureUpcomingEvent([undated, later, open], lastMinute)?.id).toBe('TRM-04');
+    expect(accessAvailability(open, [open], lastMinute)).toEqual({ canRequest: false, message: '시작 시간이 정해지면 게스트 신청을 받습니다.' });
+    expect(dayMark(open, new Date('2027-03-01T12:00:00+09:00'))).toBe('D-5');
+    expect(dayMark(open, lastMinute)).toBe('D-DAY');
+    // An unset time is left out, never printed.
+    expect([shortWhen(open), fullWhen(open), formatEventDate(open)]).toEqual(['03-06 (토)', '2027-03-06', 'Mar 06, 2027']);
+    expect(eventStructuredData(open).startDate).toBe('2027-03-06');
+    expect(sessionsCalendar([open], 'https://terminal.stann.kr')).toContain('DTSTART;VALUE=DATE:20270306\r\n');
   });
 
   it.each([

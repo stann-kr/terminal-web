@@ -1,9 +1,8 @@
 'use client';
 import { SignalBody } from '@/features/signal/Signal';
 import Link from '@/features/ui/RouteLink';
-import { dayMark, eventHref, eventSubtitle, sessionShort } from '@/features/events/model';
+import { dayMark, eventHref, eventSubtitle, fullWhen, sessionShort } from '@/features/events/model';
 import { channels, handle } from '@/features/about/About';
-import { isDateTba } from '@/lib/events/lifecycle';
 import type { TerminalEvent } from '@/lib/events/types';
 import { Arrow, BrandText, Chip } from '@/features/ui/Ui';
 import { FitTitle } from '../FitTitle';
@@ -61,7 +60,7 @@ function SignalFocus({ next, now, rings }: { next: TerminalEvent | null; now: Da
             </FitTitle>
             {eventSubtitle(coming) && <span className={styles.signalNextSub}>{eventSubtitle(coming)}</span>}
           </span>
-          <span className={styles.signalNextMeta}>{isDateTba(coming) ? 'TBA' : `${coming.date} · ${coming.time.replace(' KST', '')} KST`} · {coming.venue}</span>
+          <span className={styles.signalNextMeta}>{fullWhen(coming, ' · ')} · {coming.venue}</span>
         </Link>
       )}
       <Link href="/about" className={`${styles.card} ${styles.signalChannel}`} data-surface="calm" scroll={false}>

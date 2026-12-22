@@ -1567,88 +1567,40 @@
   text-transform: uppercase;
   text-wrap: balance;
 }
-/* The slot is bare: nothing shows until the poster has decoded and fades in. On the stage the slot
-   takes the height left in the overview, and answers it (`poster`): a slot too low to spare the cue's
-   line gives it all to the poster. */
-.poster {
-  container: poster / size;
-  display: flex;
-  flex: 1 1 0;
-  justify-content: center;
-  min-height: 64px;
-  margin-top: 12px;
-}
-.posterLink {
+/* The teaser in the running order's place: the poster (or the playing video in the same box), and
+   its key as a full-width bar at the foot. On the stage the picture takes the height the column
+   leaves, scaled to fit and never cut; elsewhere, and stacked on a phone, it is set by the width. */
+.teaser {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: var(--gap);
   min-width: 0;
   min-height: 0;
-  max-width: 100%;
-  color: var(--link);
-  text-decoration: none;
 }
-/* The link's cue under the poster: what it opens, in the link colour with the arrow out. */
-.posterCue {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  min-height: 28px;
-  font: 700 var(--t-xs)/1 var(--display);
-  letter-spacing: .14em;
-}
-@media (hover: hover) {
-  .posterLink:hover .posterCue {
-    text-decoration: underline;
-  }
-}
-.posterError {
-  width: 100%;
-  align-self: start;
-}
-.poster img {
+.teaserMedia {
   display: block;
-  flex: 0 1 auto;
-  min-height: 0;
-  max-width: 100%;
-  max-height: calc(100% - 28px);
+  align-self: center;
+  width: min(100%, 440px);
+  height: auto;
+  aspect-ratio: 3 / 4;
   object-fit: contain;
-  opacity: 0;
-  transition: opacity var(--dur-enter) var(--ease-move);
 }
-.poster[data-loaded] img {
-  opacity: 1;
-}
-/* A low slot sets the cue beside the poster, at its foot, so the poster keeps the slot's height. */
-@container poster (max-height: 260px) {
-  .posterLink {
-    flex-direction: row;
-    align-items: flex-end;
-    gap: 10px;
-  }
-  .poster img {
-    max-height: 100%;
-  }
-}
-:global([data-stage]:not([data-stage=stage])) .poster {
+.teaserKey {
   flex: none;
-  container-type: normal;
+  margin-inline: calc(var(--bleed, 0px) * -1);
 }
-:global([data-stage]:not([data-stage=stage])) .poster img {
-  max-height: 420px;
+:global([data-stage=stage]) .teaserMedia {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 96px;
+  aspect-ratio: auto;
 }
-/* Stacked (one column), the overview is only as tall as it is, so the poster cannot take the height
-   left in it: it is set by the width instead, up to 440px, its frame held at a poster's proportion
-   until the image is in so nothing shifts when it arrives. */
 @container layer (max-width: 700px) {
-  .poster {
+  :global([data-stage=stage]) .teaserMedia {
     flex: none;
-    container-type: normal;
-  }
-  .poster img {
     width: min(100%, 440px);
-    max-height: none;
-    aspect-ratio: 707 / 1000;
+    min-height: 0;
+    aspect-ratio: 3 / 4;
   }
 }
 /* The timetable image under the running order: the image alone, as large as the column lets it be,

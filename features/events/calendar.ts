@@ -1,5 +1,5 @@
 import type { TerminalEvent } from '@/lib/events/types';
-import { getEventDateTime, getEventEndTime } from '@/lib/events/lifecycle';
+import { getEventDateTime, getEventEndTime, isTimeTba } from '@/lib/events/lifecycle';
 import { sessionNamesBrand } from './metadata';
 import { eventHref, eventSubtitle, publicArtists } from './model';
 
@@ -35,7 +35,9 @@ function fold(line: string) {
 
 function sessionEntry(event: TerminalEvent, origin: string, now: Date): string[] {
   const start = getEventDateTime(event);
-  if (!Number.isFinite(start.getTime())) return [];
+  // A date without its time yet is an all-day entry; the same UID takes the time once it is set.
+  const allDay = isTimeTba(event);
+  if (!allDay && !Number.isFinite(start.getTime())) return [];
   const end = getEventEndTime(event);
   const url = `${origin}${eventHref(event.id)}`;
   const lineup = publicArtists(event).map((artist) => artist.name);
@@ -47,7 +49,7 @@ function sessionEntry(event: TerminalEvent, origin: string, now: Date): string[]
     'BEGIN:VEVENT',
     `UID:${text(event.id)}@terminal.stann.kr`,
     `DTSTAMP:${stamp(now)}`,
-    `DTSTART:${stamp(start)}`,
+    allDay ? `DTSTART;VALUE=DATE:${event.date.replaceAll('-', '')}` : `DTSTART:${stamp(start)}`,
     ...(end ? [`DTEND:${stamp(end)}`] : []),
     `SUMMARY:${text(sessionNamesBrand(event.session) ? event.session : `TERMINAL ${event.session}`)}`,
     `LOCATION:${text(`${event.venue}, ${event.district}`)}`,

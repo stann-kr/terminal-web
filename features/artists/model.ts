@@ -1,5 +1,5 @@
 import type { Artist, TerminalEvent } from '@/lib/events/types';
-import { getEventDateTime } from '@/lib/events/lifecycle';
+import { getEventSortTime } from '@/lib/events/lifecycle';
 import { isPublicArtist } from '@/lib/events/lifecycle';
 import { artistIdentities, type ArtistIdentity } from './identities';
 export type Appearance = { event: TerminalEvent; artist: Artist };
@@ -18,7 +18,7 @@ export function buildArtistArchive(events: readonly TerminalEvent[], identities:
   // profile that already carries its name, so a returning artist needs only a new row. Oldest first,
   // so the key (the oldest appearance's) stays put as later appearances are added.
   const rows = events.flatMap(event => event.artists.filter(isPublicArtist).map(artist => ({ event, artist })))
-    .sort((a,b) => getEventDateTime(a.event).getTime() - getEventDateTime(b.event).getTime() || a.event.id.localeCompare(b.event.id));
+    .sort((a,b) => getEventSortTime(a.event) - getEventSortTime(b.event) || a.event.id.localeCompare(b.event.id));
   const byName = new Map<string,string>();
   for (const { event, artist } of rows) { const key = mapping.get(appearanceKey(event.id,artist.id)); if (key && !byName.has(nameKey(artist.name))) byName.set(nameKey(artist.name),key); }
   const profiles = new Map<string,ArtistProfile>();
@@ -32,7 +32,7 @@ export function buildArtistArchive(events: readonly TerminalEvent[], identities:
     profiles.set(key,profile);
   }
   return [...profiles.values()].map(profile => {
-    profile.appearances.sort((a,b) => getEventDateTime(b.event).getTime() - getEventDateTime(a.event).getTime() || a.event.id.localeCompare(b.event.id));
+    profile.appearances.sort((a,b) => getEventSortTime(b.event) - getEventSortTime(a.event) || a.event.id.localeCompare(b.event.id));
     return { ...profile, name: profile.appearances[0].artist.name, origin: profile.appearances[0].artist.origin, eventCount: new Set(profile.appearances.map(row => row.event.id)).size };
   });
 }
