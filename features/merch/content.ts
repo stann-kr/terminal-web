@@ -40,7 +40,7 @@ export const merch: readonly MerchItem[] = [
     edition: '[03] LIMITED',
     name: 'Signal Tee',
     price: '35,000원',
-    sale: '35,000원 · 11.28 인포 현장 판매',
+    sale: '35,000원 · 현장 판매 · DM 문의',
     images: [
       { src: `${MEDIA}/TRM-03-signal-tee-detail.jpg`, alt: 'Signal Tee 뒷면 펄스 프린트 클로즈업', label: 'BACK · DETAIL', short: 'DETAIL' },
       { src: `${MEDIA}/TRM-03-signal-tee-front.jpg`, alt: 'Signal Tee 앞면, 왼쪽 가슴 TERMINAL 로고', label: 'FRONT · LEFT CHEST', short: 'FRONT' },
@@ -67,8 +67,8 @@ export const merch: readonly MerchItem[] = [
       ],
     },
     buy: [
-      { label: 'ON SITE', title: '현장 판매 · FAUST SEOUL 인포', text: '11월 28일(토) 23:00부터 인포에서 구매하실 수 있습니다. 결제는 계좌이체입니다.' },
-      { label: 'DM', title: '인스타그램 DM', text: '현장에 오시기 어려우면 @terminal.signal로 원하시는 사이즈와 함께 문의해 주십시오.' },
+      { label: 'ON SITE', title: '현장 판매', text: 'TERMINAL 이벤트 현장 인포에서 구매하실 수 있습니다. 결제는 계좌이체입니다.' },
+      { label: 'DM', title: '인스타그램 DM', text: '@terminal.signal로 원하시는 사이즈와 함께 문의해 주십시오.' },
     ],
     dm: { handle: '@terminal.signal', href: 'https://www.instagram.com/terminal.signal/' },
   },

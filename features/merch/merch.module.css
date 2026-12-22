@@ -69,6 +69,8 @@
 }
 .thumb {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: center;
   gap: 4px;
   min-width: 0;
   padding: 0 0 6px;
@@ -86,10 +88,7 @@
   object-fit: contain;
 }
 .thumb > span {
-  overflow: hidden;
   padding-inline: 6px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .thumbShort {
   display: none;
@@ -260,7 +259,7 @@
   }
   .lead { order: 1; height: min(80vw, 300px); background: var(--paper); align-items: center; }
   .thumbs { order: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 8px; }
-  .thumb { padding: 8px 0; }
+  .thumb { grid-template-rows: minmax(0, 1fr); min-height: 44px; padding: 8px 0; }
   .thumb img, .thumbLabel { display: none; }
   .thumbShort { display: block; text-align: center; }
   .sizes { order: 3; margin: 8px 0 0; }
@@ -281,7 +280,7 @@
   .dmKey { order: 6; margin: 8px 0 0; padding: 0 12px; }
   .head { order: 7; margin-top: 16px; }
   .buyColumn > .head { display: none; }
-  .story { order: 8; }
+  .story { order: 8; padding-inline: 12px; }
   .buy li:nth-child(2) { order: 9; margin-top: 12px; padding: 14px 12px; }
   .eventKey { order: 10; margin: 8px 0 0; padding: 0 12px; }
 }
