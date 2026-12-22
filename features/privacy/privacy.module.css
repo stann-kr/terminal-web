@@ -16,7 +16,7 @@
   padding: calc(var(--pad) * .7) var(--pad);
 }
 .headLabel {
-  color: var(--accent);
+  color: var(--ink);
   font: 700 clamp(44px, 5vw, 64px)/.9 var(--display);
   letter-spacing: .01em;
 }

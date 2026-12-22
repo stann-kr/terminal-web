@@ -55,8 +55,8 @@
 }
 .nodes b {
   padding: 7px 12px;
-  background: var(--fill);
-  color: var(--on-fill);
+  background: var(--well);
+  color: var(--ink);
   font: 800 var(--t-lg)/1.2 var(--display);
   letter-spacing: .06em;
 }

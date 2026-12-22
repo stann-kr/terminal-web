@@ -36,7 +36,7 @@ export function MerchPlate({ mode }: PlateProps) {
     return (
       <div className={styles.face}>
         <FocusHead label="Merch" title="TERMINAL MERCH" />
-        <p>다음 상품은 준비되는 대로 이곳에 표시됩니다.</p>
+        <p>다음 상품은 준비 중입니다.</p>
       </div>
     );
   }

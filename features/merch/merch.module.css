@@ -95,8 +95,8 @@
   display: none;
 }
 .thumb[aria-pressed="true"] {
-  background: var(--fill);
-  color: var(--on-fill);
+  background: var(--hi);
+  color: var(--on-hi);
 }
 
 /* Sizes: one cell each, the size large with its measurements on the same line, flush across. */

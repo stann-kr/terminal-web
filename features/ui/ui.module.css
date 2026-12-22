@@ -43,7 +43,7 @@
   font-weight: 400;
 }
 .panelLabel {
-  color: var(--accent);
+  color: var(--ink);
   font: 700 clamp(18px, 7.5cqi, 38px)/1 var(--display);
   letter-spacing: .02em;
   text-transform: uppercase;
@@ -218,7 +218,7 @@
   background: var(--well);
 }
 .facts dt {
-  color: var(--muted);
+  color: var(--ink);
   font: 700 var(--t-xs)/1.2 var(--display);
   letter-spacing: .16em;
 }

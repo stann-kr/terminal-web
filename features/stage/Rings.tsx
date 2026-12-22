@@ -2,6 +2,9 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import styles from './stage.module.css';
 
+/** Where the rings' centre sits, as fractions of the plate; `low` keeps them to its lower part. */
+export type RingSpot = { x: number; y: number; low?: boolean };
+
 /** Share of the way from the rings' home to the pointer that their centre travels. */
 const FOLLOW = 0.35;
 /** Share of the remaining distance covered each frame: a slow, damped drift. */
@@ -12,10 +15,13 @@ const EASE = 0.04;
  * (fractions of the plate) and leans after the pointer wherever it is on the page, catching up
  * slowly. Still for reduced motion, touch-only pointers and forced colours.
  *
+ * `at.low`: for a plate whose lower part is empty. The rings fade in below its text, over a still
+ * grain lit from below.
+ *
  * `under`: drawn inside a card (which isolates), between the card's hover fill and its print, so the
  * rings stay while the card is lit and take its lit ink.
  */
-export function Rings({ at, under = false }: { at: { x: number; y: number }; under?: boolean }) {
+export function Rings({ at, under = false }: { at: RingSpot; under?: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const element = ref.current;
@@ -62,5 +68,10 @@ export function Rings({ at, under = false }: { at: { x: number; y: number }; und
     };
   }, [at.x, at.y]);
   const home = { '--rx': `${at.x * 100}%`, '--ry': `${at.y * 100}%` } as CSSProperties;
-  return <i ref={ref} className={styles.rings} style={home} data-under={under || undefined} aria-hidden="true" />;
+  return (
+    <>
+      {at.low && <i className={styles.grain} data-under={under || undefined} aria-hidden="true" />}
+      <i ref={ref} className={styles.rings} style={home} data-low={at.low || undefined} data-under={under || undefined} aria-hidden="true" />
+    </>
+  );
 }
