@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import type { TerminalEvent } from '@/lib/events/types';
-import { getEventDateTime, getEventEndTime } from '@/lib/events/lifecycle';
+import { getEventDateTime, getEventEndTime, isTimeTba } from '@/lib/events/lifecycle';
 import { buildArtistArchive, profileForKey, type ArtistProfile } from '@/features/artists/model';
-import { eventHref, eventSubtitle, paragraphs, publicArtists, sessionShort } from './model';
+import { eventHref, eventSubtitle, fullWhen, paragraphs, publicArtists, sessionShort } from './model';
 import inviteImages from './inviteImages.json';
 
 /** The site's public address: link previews, the sitemap and structured data name pages by it. */
@@ -22,7 +22,7 @@ export function eventMetadata(event: TerminalEvent, prefix = ''): Metadata {
   const branded = sessionNamesBrand(event.session);
   const lineup = publicArtists(event).map((artist) => artist.name);
   const description = [
-    `${event.date} ${event.time}`,
+    fullWhen(event),
     `${event.venue} · ${event.district}`,
     // The name already carries its subtitle (`TERMINAL [03] : Interstellar Junction`).
     event.session.includes(eventSubtitle(event)) ? '' : eventSubtitle(event),
@@ -50,7 +50,7 @@ export function eventMetadata(event: TerminalEvent, prefix = ''): Metadata {
  */
 export function inviteMetadata(event: TerminalEvent, inviter: { artistId: string; name: string }): Metadata {
   const title = `${inviter.name} · ${sessionShort(event.session)} 게스트 초대`;
-  const description = `${event.date} ${event.time} · ${event.venue} · 게스트 신청`;
+  const description = `${fullWhen(event)} · ${event.venue} · 게스트 신청`;
   const image = (inviteImages as string[]).includes(inviter.artistId)
     ? { url: `/og/invite/${encodeURIComponent(inviter.artistId)}.png`, width: 1200, height: 630, alt: title }
     : event.posterUrl ? { url: event.posterUrl, alt: event.session } : SHARE_IMAGE;
@@ -98,7 +98,8 @@ export function eventStructuredData(event: TerminalEvent) {
     '@type': 'MusicEvent',
     name: event.session,
     url: `${SITE_ORIGIN}${eventHref(event.id)}`,
-    startDate: kstIso(getEventDateTime(event)),
+    // The day alone while the time is TBA.
+    startDate: isTimeTba(event) ? event.date : kstIso(getEventDateTime(event)),
     ...(end ? { endDate: kstIso(end) } : {}),
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',

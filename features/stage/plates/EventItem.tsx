@@ -1,14 +1,13 @@
 'use client';
 import { useState } from 'react';
 import Link from '@/features/ui/RouteLink';
-import { isDateTba } from '@/lib/events/lifecycle';
 import type { TerminalEvent } from '@/lib/events/types';
 import { AccessRequest } from '@/features/access/Access';
 import { AccessStatus, EventActions, EventFacts, Lineup, SessionKeys } from '@/features/events/EventRecord';
-import { bilingual, dayMark, eventHref, eventSubtitle, isRuleLine, paragraphs, publicArtists, sessionShort, shortWhen, statusLabel } from '@/features/events/model';
+import { bilingual, dayMark, eventHref, eventSubtitle, fullWhen, isRuleLine, paragraphs, publicArtists, sessionShort, shortWhen, startClock, statusLabel } from '@/features/events/model';
 import { LanguageToggle } from '@/features/shell/LanguageToggle';
 import { useLanguage } from '@/features/shell/Providers';
-import { Arrow, BrandText, StateNotice, type Surface } from '@/features/ui/Ui';
+import { Arrow, BrandText, StateNotice, ui, type Surface } from '@/features/ui/Ui';
 import type { StageData } from '../data';
 import { FitTitle } from '../FitTitle';
 import type { ItemMode } from '../layout';
@@ -48,7 +47,7 @@ export function EventItem({ event, shape, current = false, apply = false, lead =
         <span className={styles.cellWhen}>
           {event.status === 'ARCHIVED' && eventSubtitle(event)
             ? `${event.date} · ${eventSubtitle(event)}`
-            : `${event.date} · ${event.time.replace(' KST', '') || 'TBA'} · ${event.venue}`}
+            : [event.date, startClock(event), event.venue].filter(Boolean).join(' · ')}
         </span>
       </Link>
     );
@@ -64,7 +63,7 @@ export function EventItem({ event, shape, current = false, apply = false, lead =
   if (shape === 'row') {
     const artists = publicArtists(event).map(artist => artist.name).join(' · ');
     const subtitle = eventSubtitle(event);
-    const when = isDateTba(event) ? 'TBA' : `${event.date} ${event.time.replace(' KST', '')} KST`;
+    const when = fullWhen(event);
     const past = event.status === 'ARCHIVED';
     const row = (
       <Link href={eventHref(event.id)} className={`${styles.card} ${styles.eventRow}`} data-event-state={event.status} data-carrier={carrier} scroll={false}>
@@ -100,7 +99,7 @@ export function EventItem({ event, shape, current = false, apply = false, lead =
         </span>
         <span className={styles.rowWhen}>
           {event.date}
-          {!past && <small>{event.time.replace(' KST', '')} KST</small>}
+          {!past && startClock(event) && <small>{startClock(event)} KST</small>}
         </span>
         {past ? (
           <span className={styles.rowMark}>{statusLabel(event.status)}</span>
@@ -144,7 +143,7 @@ function LeadRow({ event, apply, now }: { event: TerminalEvent; apply: boolean; 
         </span>
         <span className={styles.leadWhen}>
           <b>{event.date}</b>
-          <small>{event.time.replace(' KST', '')} KST · {event.venue}</small>
+          <small>{startClock(event) && `${startClock(event)} KST · `}{event.venue}</small>
         </span>
       </Link>
     </div>
@@ -167,6 +166,39 @@ function TimetableImage({ src, alt }: { src: string; alt: string }) {
 }
 
 /**
+ * The teaser, in the running order's place until the order is public: the poster as a picture only,
+ * and one key under it that plays the video in the poster's place (and puts the poster back).
+ */
+function Teaser({ poster, video, name }: { poster: string; video?: string; name: string }) {
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className={styles.teaser}>
+      {playing && video ? (
+        <video
+          className={styles.teaserMedia}
+          src={video}
+          poster={poster}
+          aria-label={`${name} 티저 영상`}
+          controls
+          autoPlay
+          playsInline
+          onError={() => { setPlaying(false); setFailed(true); }}
+        />
+      ) : (
+        <img className={styles.teaserMedia} src={poster} alt={`${name} 티저 포스터`} width={2160} height={2880} loading="lazy" decoding="async" />
+      )}
+      {failed && <p role="alert">영상을 불러오지 못했습니다. 다시 시도해 주십시오.</p>}
+      {video && (
+        <button type="button" className={`${ui.button} ${styles.teaserKey}`} onClick={() => { setFailed(false); setPlaying(!playing); }}>
+          {playing ? '포스터 보기' : '티저 영상 보기'}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
  * The session file a row grows into: overview, running order, and the access panel over the
  * briefing. On `/request` the access panel opens into the guest form and the briefing folds away.
  */
@@ -184,6 +216,7 @@ export function SessionFile({ event, state, data }: { event: TerminalEvent; stat
   // The invitation's text-art frame lines are dropped: drawn in characters, they break with the width.
   const invitation = paragraphs(event.invitationLines, language).filter(line => !isRuleLine(line));
   const hasOrder = publicArtists(event).length > 0;
+  const teaser = !hasOrder && event.status !== 'ARCHIVED' && event.posterUrl;
   return (
     <article className={styles.session} data-request={request || undefined} aria-labelledby={`session-${event.id}`}>
       <div className={styles.sessionMain} data-fit="">
@@ -205,14 +238,16 @@ export function SessionFile({ event, state, data }: { event: TerminalEvent; stat
       <div className={styles.sessionKeyRow}>
         <SessionKeys event={event} />
       </div>
-      <section className={styles.sessionOrder} data-surface="panel" aria-label="공연표">
-        <p className={styles.columnHead}><b aria-hidden="true">Running order</b><span>공연표</span></p>
+      <section className={styles.sessionOrder} data-surface="panel" aria-label={teaser ? '티저' : '공연표'}>
+        <p className={styles.columnHead}><b aria-hidden="true">{teaser ? 'Teaser' : 'Running order'}</b><span>{teaser ? '티저' : '공연표'}</span></p>
         <div className={styles.fitColumn} data-fit="">
           {hasOrder && data.events ? (
             <>
               <Lineup event={event} events={data.events} stages now={data.now} />
               {event.timetableUrl && <TimetableImage key={event.timetableUrl} src={event.timetableUrl} alt={`${sessionShort(event.session)} 타임테이블 — 새 탭에서 확대`} />}
             </>
+          ) : teaser ? (
+            <Teaser key={teaser} poster={teaser} video={event.teaserUrl} name={sessionShort(event.session)} />
           ) : (
             <StateNotice title="공연표 공개 전입니다" className={styles.columnNotice}>출연진과 시간표는 공개되는 대로 이곳에 표시됩니다.</StateNotice>
           )}

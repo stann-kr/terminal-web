@@ -53,6 +53,8 @@ export interface TerminalEvent {
     ko: string;
   };
   posterUrl?: string;
+  /** The teaser video, played from under the poster until the running order is public. */
+  teaserUrl?: string;
   /** The timetable image (landscape), opened full size from under the running order. */
   timetableUrl?: string;
 }

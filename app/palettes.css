@@ -21,9 +21,9 @@
  * Every text pair must read at 4.5:1; test/designTokens.test.ts checks every palette here.
  */
 
-/* Cygnus Survey — the [04] poster: near-black with one warm white, its grey steps and NASA red.
+/* Warm Black — the [04] poster: near-black with one warm white, its grey steps and NASA red.
    Red is for "now" (live, the call, the pointer); every other plate steps by brightness only. */
-[data-palette='cygnus-survey'] {
+[data-palette='warm-black'] {
   color-scheme: dark;
   /* Source colours (the [04] poster's colour table). */
   --c-black: #0a0a0a;

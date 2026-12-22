@@ -1,6 +1,6 @@
 import { isJsonObject, isString } from '@/lib/api/validation';
 import { accessCloseMinutes, accessWindowDays } from '@/lib/gate/requestPolicy';
-import { getEventEndTime, isDateTba, isValidEventDateTime } from './lifecycle';
+import { getEventEndTime, isDateTba, isTimeTba, isValidEventDateTime } from './lifecycle';
 import type {
   Artist,
   ArtistDescription,
@@ -135,16 +135,18 @@ export function parsePublicEventRow(
   const invitationLines = parseLocalizedLines(data.invitationLines);
   const description = parseLocalizedText(data.description);
   const posterUrl = data.posterUrl === undefined ? undefined : parseBoundedString(data.posterUrl, 2_048);
+  const teaserUrl = data.teaserUrl === undefined ? undefined : parseBoundedString(data.teaserUrl, 2_048);
   const timetableUrl = data.timetableUrl === undefined ? undefined : parseBoundedString(data.timetableUrl, 2_048);
 
   if (
     !session || !subtitle || !date
     || !time || !venue || !district || !coords || !capacity || !sound
-    // A date may be TBA only on an upcoming event, and then the night has no end time either.
-    || !(isValidEventDateTime({ date, time }) || (isDateTba({ date }) && data.status === 'UPCOMING' && endTime === undefined))
+    // A date or a start time may be TBA only on an upcoming event, and then the night has no end time either.
+    || !(isValidEventDateTime({ date, time })
+      || ((isDateTba({ date }) || isTimeTba({ date, time })) && data.status === 'UPCOMING' && endTime === undefined))
     || endTime === null || (endTime !== undefined && !getEventEndTime({ date, time, endTime }))
     || !isString(data.status) || !EVENT_STATUSES.has(data.status as EventStatus)
-    || invitationLines === null || description === null || posterUrl === null || timetableUrl === null
+    || invitationLines === null || description === null || posterUrl === null || teaserUrl === null || timetableUrl === null
     || stage === null || log === null
   ) {
     return null;
@@ -171,6 +173,7 @@ export function parsePublicEventRow(
     ...(invitationLines === undefined ? {} : { invitationLines }),
     ...(description === undefined ? {} : { description }),
     ...(posterUrl === undefined ? {} : { posterUrl }),
+    ...(teaserUrl === undefined ? {} : { teaserUrl }),
     ...(timetableUrl === undefined ? {} : { timetableUrl }),
   };
 }

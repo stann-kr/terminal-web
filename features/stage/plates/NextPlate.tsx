@@ -4,7 +4,7 @@ import Link from '@/features/ui/RouteLink';
 import type { Artist, TerminalEvent } from '@/lib/events/types';
 import { getSlotTimes } from '@/lib/events/lifecycle';
 import { DataActivity } from '@/features/display/Display';
-import { accessAvailability, dayMark, eventHref, eventSubtitle, isSlotOn, runningOrder, sessionShort, shortWhen, statusLabel } from '@/features/events/model';
+import { accessAvailability, dayMark, eventHref, eventSubtitle, isSlotOn, runningOrder, sessionShort, shortWhen, startClock, statusLabel } from '@/features/events/model';
 import { EventCountdown } from '@/features/events/EventCountdown';
 import { Clock } from '@/features/shell/Clock';
 import { Action, Arrow, BrandText, Chip, Facts, Loading, StateNotice } from '@/features/ui/Ui';
@@ -109,7 +109,7 @@ function NextSession({ event, events, mode, now, rings }: { event: TerminalEvent
   const docks = [...new Set(artists.map(dockOf))].map(dock => [dock, artists.filter(artist => dockOf(artist) === dock)] as const);
   // A phone's hero reads the date short, with the weekday (`11-28 (토) 23:00`).
   const schedule: [string, string, string?][] = [
-    ['일시 / KST', `${event.date} · ${event.time.replace(' KST', '')}`, shortWhen(event)],
+    ['일시 / KST', [event.date, startClock(event)].filter(Boolean).join(' · '), shortWhen(event)],
     ['장소', event.venue],
     // The hero's region cell keeps the district's first part (YONGSAN-GU), so it stays one line.
     ...(mode === 'hero' ? [['지역', event.district.split('//')[0].trim()] as [string, string]] : []),

@@ -13,10 +13,10 @@ export type LifecycleEvent = Pick<TerminalEvent, 'date' | 'time' | 'status'> & P
 /** Only confirmed and archived appearances are published; the rest of the running order is not shown. */
 export const isPublicArtist = (artist: Artist) => artist.status === 'CONFIRMED' || artist.status === 'ARCHIVED';
 
-export function getEventDateTime(event: Pick<TerminalEvent, 'date' | 'time'>): Date {
+/** The start of the event's KST calendar day; NaN for a date that is not a real one (TBA included). */
+export function getEventDay(event: Pick<TerminalEvent, 'date'>): Date {
   const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event.date);
-  const time = CLOCK.exec(event.time);
-  if (!date || !time) return new Date(Number.NaN);
+  if (!date) return new Date(Number.NaN);
 
   const year = Number(date[1]);
   const month = Number(date[2]);
@@ -27,7 +27,13 @@ export function getEventDateTime(event: Pick<TerminalEvent, 'date' | 'time'>): D
     return new Date(Number.NaN);
   }
 
-  return new Date(`${event.date}T${time[1]}:${time[2]}:00+09:00`);
+  return new Date(`${event.date}T00:00:00+09:00`);
+}
+
+export function getEventDateTime(event: Pick<TerminalEvent, 'date' | 'time'>): Date {
+  const time = CLOCK.exec(event.time);
+  if (!time) return new Date(Number.NaN);
+  return new Date(getEventDay(event).getTime() + Number(time[1]) * MILLISECONDS_PER_HOUR + Number(time[2]) * 60_000);
 }
 
 export function isValidEventDateTime(event: Pick<TerminalEvent, 'date' | 'time'>): boolean {
@@ -38,6 +44,23 @@ export function isValidEventDateTime(event: Pick<TerminalEvent, 'date' | 'time'>
 export function isDateTba(event: Pick<TerminalEvent, 'date'>): boolean {
   return event.date === 'TBA';
 }
+
+/**
+ * An event whose date is set and whose start time is not yet (`time: "TBA"`): it stays upcoming
+ * until its day is over, and guest requests wait for the time.
+ */
+export function isTimeTba(event: Pick<TerminalEvent, 'date' | 'time'>): boolean {
+  return event.time === 'TBA' && !Number.isNaN(getEventDay(event).getTime());
+}
+
+/** Where the event falls among the others: its start, its day while the time is TBA, last while the date is; NaN when unreadable. */
+export function getEventSortTime(event: Pick<TerminalEvent, 'date' | 'time'>): number {
+  if (isDateTba(event)) return Infinity;
+  return (isTimeTba(event) ? getEventDay(event) : getEventDateTime(event)).getTime();
+}
+
+/** The moment an event whose time is TBA stops being upcoming: the end of its KST day. */
+const dayEnd = (event: Pick<TerminalEvent, 'date'>) => getEventDay(event).getTime() + MILLISECONDS_PER_DAY;
 
 export function isEventElapsed(
   event: Pick<TerminalEvent, 'date' | 'time'>,
@@ -52,7 +75,7 @@ export function formatEventDate(
   locale = 'en-US',
   options: Intl.DateTimeFormatOptions = { month: 'short', day: '2-digit', year: 'numeric' },
 ): string {
-  const date = getEventDateTime(event);
+  const date = isTimeTba(event) ? getEventDay(event) : getEventDateTime(event);
   return Number.isNaN(date.getTime())
     ? (isDateTba(event) ? 'TBA' : '—')
     : date.toLocaleDateString(locale, { ...options, timeZone: 'Asia/Seoul' });
@@ -113,7 +136,8 @@ export function getEventEndTime(event: Omit<LifecycleEvent, 'status'>): Date | n
 /**
  * The clock is the source of truth for scheduled events: an UPCOMING event is LIVE from its start
  * until its end and ARCHIVED after, and a stored LIVE one is archived once its end has passed. An
- * event whose end is unknown is archived at its start (UPCOMING) or kept as stored (LIVE).
+ * event whose end is unknown is archived at its start (UPCOMING) or kept as stored (LIVE), and an
+ * UPCOMING one whose start time is TBA is archived once its day is over.
  */
 export function getEffectiveEventStatus(
   event: LifecycleEvent,
@@ -123,6 +147,7 @@ export function getEffectiveEventStatus(
   const end = getEventEndTime(event)?.getTime();
   if (end !== undefined && now.getTime() >= end) return 'ARCHIVED';
   if (event.status === 'LIVE') return 'LIVE';
+  if (isTimeTba(event)) return now.getTime() < dayEnd(event) ? 'UPCOMING' : 'ARCHIVED';
   if (!isValidEventDateTime(event)) return isDateTba(event) && event.status === 'UPCOMING' ? 'UPCOMING' : 'ARCHIVED';
   if (!isEventElapsed(event, now)) return 'UPCOMING';
   return end === undefined ? 'ARCHIVED' : 'LIVE';
@@ -158,11 +183,9 @@ function compareEventIds(a: TerminalEvent, b: TerminalEvent): number {
 }
 
 function compareEventTimes(a: TerminalEvent, b: TerminalEvent): number {
-  const aTime = getEventDateTime(a).getTime();
-  const bTime = getEventDateTime(b).getTime();
   // A date still TBA lies after every set date; any other unreadable date sorts before them all.
-  const at = (event: TerminalEvent, time: number) => Number.isNaN(time) ? (isDateTba(event) ? Infinity : -Infinity) : time;
-  const [x, y] = [at(a, aTime), at(b, bTime)];
+  const at = (time: number) => Number.isNaN(time) ? -Infinity : time;
+  const [x, y] = [at(getEventSortTime(a)), at(getEventSortTime(b))];
   return x === y ? 0 : x < y ? -1 : 1;
 }
 
@@ -206,6 +229,7 @@ export function getEventBoundaryTimes(
   const times = events
     .filter((event) => event.status !== 'ARCHIVED')
     .flatMap((event) => {
+      if (isTimeTba(event)) return event.status === 'UPCOMING' ? [dayEnd(event)] : [];
       const startsAt = getEventDateTime(event).getTime();
       if (Number.isNaN(startsAt)) return [];
       const days = typeof accessWindowDays === 'function' ? accessWindowDays(event) : accessWindowDays;

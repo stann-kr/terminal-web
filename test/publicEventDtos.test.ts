@@ -55,6 +55,11 @@ describe('public event DTOs', () => {
     expect(row({ date: 'TBA', time: 'TBA', venue: 'TBA' })).toMatchObject({ date: 'TBA', time: 'TBA', venue: 'TBA', status: 'UPCOMING' });
     expect(row({ date: 'TBA', status: 'ARCHIVED' })).toBeNull();
     expect(row({ date: 'TBA', endTime: '05:00' })).toBeNull();
+    // A set date with its start time still TBA is public on the same terms; a date that is not one is not.
+    expect(row({ time: 'TBA' })).toMatchObject({ date: eventData.date, time: 'TBA', status: 'UPCOMING' });
+    expect(row({ time: 'TBA', status: 'ARCHIVED' })).toBeNull();
+    expect(row({ time: 'TBA', endTime: '05:00' })).toBeNull();
+    expect(row({ date: '2026-02-30', time: 'TBA' })).toBeNull();
   });
 
   it('passes the request window the gate uses, never an unchecked stored value', () => {

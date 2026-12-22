@@ -16,7 +16,8 @@ const securityHeaders = [
       "frame-ancestors 'none'",
       "object-src 'none'",
       "img-src 'self' data: blob: https:",
-      "media-src 'self' data: blob:",
+      // Teaser videos are served from the public media bucket.
+      "media-src 'self' data: blob: https://media.stann.kr",
       "font-src 'self' data:",
       // React/Turbopack development modules need eval; production stays strict.
       // Cloudflare Web Analytics (auto-injected on the stann.kr zone) loads its beacon from
