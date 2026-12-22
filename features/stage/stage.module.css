@@ -527,8 +527,10 @@
 }
 /* The light under low rings: a smooth glow from the plate's foot in its own ink, with film grain on it as in
    the [04] teaser. The grain is fine (one to two pixels), faint (under a tenth of the light it lies on, so
-   it goes with the light into the dark) and new twelve times a second, half the film's pace: the tile takes 24
-   unrelated places in two seconds, so it never reads as drifting. The light swells and sinks, three rings each way. Reduced motion
+   it goes with the light into the dark) and new twelve times a second, half the film's
+   pace. Three tiles melt into one another so no change shows as a jump: each swells and fades in a
+   quarter second, a third apart, and takes an unrelated place while unseen; with cosine fades their
+   strength adds up even. The light swells and sinks, three rings each way. Reduced motion
    holds both still. The tile overhangs the plate by more than its longest jump. */
 .grain {
   position: absolute;
@@ -539,16 +541,19 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent 40%, #000);
   mask-image: linear-gradient(to bottom, transparent 40%, #000);
 }
-.grain::after {
-  content: '';
+.grain > i {
+  --grain: .38;
   position: absolute;
   inset: -170px 0 0 -170px;
   background: url('./grain.png') 0 0 / 256px;
-  opacity: .4;
+  opacity: var(--grain);
+}
+.grain > i + i {
+  display: none;
 }
 /* Dense screens: finer grain, a little stronger since the eye averages it. */
 @media (min-resolution: 1.5dppx) {
-  .grain::after { background-size: 171px; opacity: .5; }
+  .grain > i { --grain: .47; background-size: 171px; }
 }
 :is(.rings, .grain)[data-under] {
   z-index: -1;
@@ -556,7 +561,10 @@
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .rings { animation: ringOut var(--ring-period) linear infinite; }
   .grain { animation: grainLight calc(var(--ring-period) * 3) ease-in-out infinite alternate; }
-  .grain::after { animation: grainFrames 2s step-end infinite; }
+  .grain > i + i { display: block; }
+  .grain > i { animation: grainMelt .25s cubic-bezier(.37, 0, .63, 1) infinite, grainFrames 2s step-end infinite; }
+  .grain > i:nth-child(2) { animation-delay: calc(-.25s * 10 / 3); }
+  .grain > i:nth-child(3) { animation-delay: calc(-.25s * 17 / 3); }
 }
 /* Defined here, not in globals: a CSS module renames the keyframes it names, so they must live beside
    their use. --ring-phase itself is registered globally (@property) so it can be animated. */
@@ -566,29 +574,17 @@
 }
 @keyframes grainFrames {
   0% { transform: translate(103px, 22px); }
-  4.167% { transform: translate(49px, 110px); }
-  8.333% { transform: translate(115px, 67px); }
   12.5% { transform: translate(20px, 9px); }
-  16.667% { transform: translate(143px, 59px); }
-  20.833% { transform: translate(93px, 129px); }
   25% { transform: translate(2px, 82px); }
-  29.167% { transform: translate(143px, 101px); }
-  33.333% { transform: translate(13px, 51px); }
   37.5% { transform: translate(73px, 68px); }
-  41.667% { transform: translate(25px, 144px); }
-  45.833% { transform: translate(56px, 33px); }
   50% { transform: translate(163px, 11px); }
-  54.167% { transform: translate(2px, 109px); }
-  58.333% { transform: translate(101px, 162px); }
   62.5% { transform: translate(65px, 140px); }
-  66.667% { transform: translate(81px, 103px); }
-  70.833% { transform: translate(127px, 167px); }
   75% { transform: translate(151px, 138px); }
-  79.167% { transform: translate(130px, 27px); }
-  83.333% { transform: translate(163px, 168px); }
   87.5% { transform: translate(38px, 84px); }
-  91.667% { transform: translate(53px, 0px); }
-  95.833% { transform: translate(125px, 131px); }
+}
+@keyframes grainMelt {
+  0%, 100% { opacity: 0; }
+  50% { opacity: var(--grain); }
 }
 @keyframes grainLight {
   from { opacity: .45; }

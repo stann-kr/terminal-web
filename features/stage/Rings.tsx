@@ -70,7 +70,13 @@ export function Rings({ at, under = false }: { at: RingSpot; under?: boolean }) 
   const home = { '--rx': `${at.x * 100}%`, '--ry': `${at.y * 100}%` } as CSSProperties;
   return (
     <>
-      {at.low && <i className={styles.grain} data-under={under || undefined} aria-hidden="true" />}
+      {at.low && (
+        <i className={styles.grain} data-under={under || undefined} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </i>
+      )}
       <i ref={ref} className={styles.rings} style={home} data-low={at.low || undefined} data-under={under || undefined} aria-hidden="true" />
     </>
   );
