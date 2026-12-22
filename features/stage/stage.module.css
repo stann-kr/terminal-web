@@ -527,8 +527,8 @@
 }
 /* The light under low rings: a smooth glow from the plate's foot in its own ink, with film grain on it as in
    the [04] teaser. The grain is fine (one to two pixels), faint (under a tenth of the light it lies on, so
-   it goes with the light into the dark) and new on every film frame: the tile takes 24 unrelated places a
-   second, so it never reads as drifting. The light swells and sinks, three rings each way. Reduced motion
+   it goes with the light into the dark) and new twelve times a second, half the film's pace: the tile takes 24
+   unrelated places in two seconds, so it never reads as drifting. The light swells and sinks, three rings each way. Reduced motion
    holds both still. The tile overhangs the plate by more than its longest jump. */
 .grain {
   position: absolute;
@@ -556,7 +556,7 @@
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .rings { animation: ringOut var(--ring-period) linear infinite; }
   .grain { animation: grainLight calc(var(--ring-period) * 3) ease-in-out infinite alternate; }
-  .grain::after { animation: grainFrames 1s step-end infinite; }
+  .grain::after { animation: grainFrames 2s step-end infinite; }
 }
 /* Defined here, not in globals: a CSS module renames the keyframes it names, so they must live beside
    their use. --ring-phase itself is registered globally (@property) so it can be animated. */
