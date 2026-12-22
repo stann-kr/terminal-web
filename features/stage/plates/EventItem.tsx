@@ -4,7 +4,7 @@ import Link from '@/features/ui/RouteLink';
 import type { TerminalEvent } from '@/lib/events/types';
 import { AccessRequest } from '@/features/access/Access';
 import { AccessStatus, EventActions, EventFacts, Lineup, SessionKeys } from '@/features/events/EventRecord';
-import { bilingual, dayMark, eventHref, eventSubtitle, fullWhen, isRuleLine, paragraphs, publicArtists, sessionShort, shortWhen, startClock, statusLabel } from '@/features/events/model';
+import { bilingual, dayLabel, dayMark, eventHref, eventSubtitle, fullWhen, isRuleLine, paragraphs, publicArtists, sessionShort, shortWhen, startClock, statusLabel } from '@/features/events/model';
 import { LanguageToggle } from '@/features/shell/LanguageToggle';
 import { useLanguage } from '@/features/shell/Providers';
 import { Arrow, BrandText, StateNotice, ui, type Surface } from '@/features/ui/Ui';
@@ -47,7 +47,7 @@ export function EventItem({ event, shape, current = false, apply = false, lead =
         <span className={styles.cellWhen}>
           {event.status === 'ARCHIVED' && eventSubtitle(event)
             ? `${event.date} · ${eventSubtitle(event)}`
-            : [event.date, startClock(event), event.venue].filter(Boolean).join(' · ')}
+            : [shortWhen(event), event.venue].filter(Boolean).join(' · ')}
         </span>
       </Link>
     );
@@ -98,7 +98,7 @@ export function EventItem({ event, shape, current = false, apply = false, lead =
           </FitTitle>}
         </span>
         <span className={styles.rowWhen}>
-          {event.date}
+          {past ? event.date : dayLabel(event)}
           {!past && startClock(event) && <small>{startClock(event)} KST</small>}
         </span>
         {past ? (
@@ -126,7 +126,7 @@ function LeadRow({ event, apply, now }: { event: TerminalEvent; apply: boolean; 
   return (
     <div className={styles.leadWrap}>
       <Link href={eventHref(event.id)} className={`${styles.card} ${styles.eventRow} ${styles.leadRow}`} data-event-state={event.status} data-carrier={carrier} scroll={false}>
-        <Rings at={{ x: 0.62, y: 0.48 }} under />
+        <Rings at={{ x: 0.62, y: 0.96, low: true }} under />
         <span className={styles.rowId}>{event.id}</span>
         <span className={styles.leadMain}>
           <span className={styles.leadState}>
@@ -134,7 +134,7 @@ function LeadRow({ event, apply, now }: { event: TerminalEvent; apply: boolean; 
             {apply && <span className={styles.leadOpen}> · ACCESS OPEN</span>}
             {now && <> · {dayMark(event, now)}</>}
           </span>
-          <FitTitle as="h2" text={sessionShort(event.session)} maxLines={1} minPx={20} className={styles.leadName}>
+          <FitTitle as="h2" text={sessionShort(event.session)} maxLines={1} minPx={20} className={styles.leadName} arrow="in">
             <BrandText text={sessionShort(event.session)} />
           </FitTitle>
           {subtitle && <span className={styles.leadSubtitle}>{subtitle}</span>}
@@ -142,7 +142,7 @@ function LeadRow({ event, apply, now }: { event: TerminalEvent; apply: boolean; 
           {artists && <span className={`${styles.rowLine} ${styles.rowArtists}`}><span className={styles.srOnly}>출연 </span>{artists}</span>}
         </span>
         <span className={styles.leadWhen}>
-          <b>{event.date}</b>
+          <b>{dayLabel(event)}</b>
           <small>{startClock(event) && `${startClock(event)} KST · `}{event.venue}</small>
         </span>
       </Link>

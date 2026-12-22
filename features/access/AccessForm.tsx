@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import type { TerminalEvent } from '@/lib/events/types';
-import { eventHref } from '@/features/events/model';
+import { eventHref, fullWhen } from '@/features/events/model';
 import { CALENDAR_BLOCKED, useCalendarOpen, useSubscribeHref } from '@/features/events/useCalendarKey';
 import { Action, ActionDeck, Facts, StateNotice, ui } from '@/features/ui/Ui';
 import {
@@ -81,7 +81,7 @@ export function AccessForm({
         <h2>{alreadyWaiting ? '이미 대기 명단에 있습니다' : '대기 명단에 올렸습니다'}</h2>
         <Facts
           rows={[
-            ...(event ? [['이벤트', `${event.session} · ${event.date} ${event.time}`] as [string, string]] : []),
+            ...(event ? [['이벤트', `${event.session} · ${fullWhen(event)}`] as [string, string]] : []),
             // An entry that was there before may stand under another inviter and another name:
             // neither is shown, only the id it is known by.
             ...(verified && !alreadyWaiting ? [['초대인', verified.name] as [string, string]] : []),
@@ -110,7 +110,7 @@ export function AccessForm({
         <h2>이미 신청하셨습니다</h2>
         <Facts
           rows={[
-            ...(event ? [['이벤트', `${event.session} · ${event.date} ${event.time}`] as [string, string]] : []),
+            ...(event ? [['이벤트', `${event.session} · ${fullWhen(event)}`] as [string, string]] : []),
             // The entry that stands may be under another inviter and name: only what matched is shown.
             ...(fields.instagram.trim() ? [['인스타그램', `@${fields.instagram.trim().replace(/^@/, '')}`] as [string, string]] : []),
             ['상태', '게스트 명단'],
@@ -130,7 +130,7 @@ export function AccessForm({
         <h2>게스트 신청을 저장했습니다</h2>
         <Facts
           rows={[
-            ...(event ? [['이벤트', `${event.session} · ${event.date} ${event.time}`] as [string, string]] : []),
+            ...(event ? [['이벤트', `${event.session} · ${fullWhen(event)}`] as [string, string]] : []),
             ...(verified ? [['초대인', verified.name] as [string, string]] : []),
             ['이름', fields.name.trim()],
             ...(fields.instagram.trim() ? [['인스타그램', `@${fields.instagram.trim().replace(/^@/, '')}`] as [string, string]] : []),

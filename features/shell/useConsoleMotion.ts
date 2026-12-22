@@ -28,12 +28,15 @@ export const PRESS_DELAY_MS = 80;
 export const PRESS_SLOP_PX = 10;
 /** A pressed link stays lit while the view changes, about as long as the boxes take to land. */
 export const PRESS_HOLD_MS = 900;
+/** By now the loading cover (globals.css pendingCover, 200ms) is opaque over a link that got one. */
+export const PRESS_COVERED_MS = 260;
 
 /**
  * A touch screen has no hover, so a press shows instead: the link under a resting finger gets
  * `data-pressed` (and its row `--rise`, the height the fill climbs from the bottom edge). It
  * is not taken back when the finger lifts, which would read as a blink before the view changes;
- * it stays lit through the change and goes out once the boxes have landed. A finger that slides
+ * it stays lit through the change and goes out once the boxes have landed. Under a loading cover it
+ * goes out as soon as the cover hides it, or the cover would lift off a still lit link and flash. A finger that slides
  * or is taken over by scrolling lets the press go at once. Mouse pointers keep hover and `:active`.
  */
 export function useTouchPress() {
@@ -47,6 +50,14 @@ export function useTouchPress() {
         if (host instanceof HTMLElement) host.style.setProperty('--rise', `${-Math.ceil(host.getBoundingClientRect().height)}px`);
       }
       link.setAttribute('data-pressed', '');
+    };
+    /** Lets the press go at once, without its way out: nobody sees it under the cover. */
+    const drop = (link: HTMLElement) => {
+      const hosts = [link, link.closest('li'), link.parentElement].filter(host => host instanceof HTMLElement);
+      hosts.forEach(host => { host.style.transition = 'none'; });
+      release();
+      void link.offsetWidth;
+      hosts.forEach(host => { host.style.transition = ''; });
     };
     const release = () => {
       window.clearTimeout(delay);
@@ -69,17 +80,16 @@ export function useTouchPress() {
       if (!pressed || hold || !event.isPrimary) return;
       if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > PRESS_SLOP_PX) release();
     };
-    // On a slow line the view has not changed yet when the hold is up: the link is still pending
-    // (useNavigationPending), so it stays lit for another hold rather than going dark on nothing.
-    const settle = () => {
-      if (pressed?.hasAttribute('data-pending')) hold = window.setTimeout(settle, PRESS_HOLD_MS);
-      else release();
+    // A link on its way has its cover on (useNavigationPending), however slow the line.
+    const covered = () => {
+      if (pressed?.hasAttribute('data-pending')) drop(pressed);
+      else hold = window.setTimeout(release, PRESS_HOLD_MS - PRESS_COVERED_MS);
     };
     const up = (event: PointerEvent) => {
       if (!pressed || hold || !event.isPrimary) return;
       window.clearTimeout(delay);
       light(pressed);
-      hold = window.setTimeout(settle, PRESS_HOLD_MS);
+      hold = window.setTimeout(covered, PRESS_COVERED_MS);
     };
     document.addEventListener('pointerdown', down, { passive: true });
     document.addEventListener('pointermove', move, { passive: true });

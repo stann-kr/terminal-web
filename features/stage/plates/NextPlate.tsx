@@ -4,7 +4,7 @@ import Link from '@/features/ui/RouteLink';
 import type { Artist, TerminalEvent } from '@/lib/events/types';
 import { getSlotTimes } from '@/lib/events/lifecycle';
 import { DataActivity } from '@/features/display/Display';
-import { accessAvailability, dayMark, eventHref, eventSubtitle, isSlotOn, runningOrder, sessionShort, shortWhen, startClock, statusLabel } from '@/features/events/model';
+import { accessAvailability, dayLabel, dayMark, eventHref, eventSubtitle, isSlotOn, runningOrder, sessionShort, shortWhen, statusLabel } from '@/features/events/model';
 import { EventCountdown } from '@/features/events/EventCountdown';
 import { Clock } from '@/features/shell/Clock';
 import { Action, Arrow, BrandText, Chip, Facts, Loading, StateNotice } from '@/features/ui/Ui';
@@ -110,9 +110,8 @@ function NextSession({ event, events, mode, now, rings }: { event: TerminalEvent
   const dockOf = (artist: Artist) => (artist.dock ? `DOCK ${artist.dock}` : 'DOCK TBA');
   // The running order by dock, a column each, in the order the docks first play.
   const docks = [...new Set(artists.map(dockOf))].map(dock => [dock, artists.filter(artist => dockOf(artist) === dock)] as const);
-  // A phone's hero reads the date short, with the weekday (`11-28 (토) 23:00`).
-  const schedule: [string, string, string?][] = [
-    ['일시 / KST', [event.date, startClock(event)].filter(Boolean).join(' · '), shortWhen(event)],
+  const schedule: [string, string][] = [
+    ['일시 / KST', shortWhen(event)],
     ['장소', event.venue],
     // The hero's region cell keeps the district's first part (YONGSAN-GU), so it stays one line.
     ...(mode === 'hero' ? [['지역', event.district.split('//')[0].trim()] as [string, string]] : []),
@@ -140,9 +139,8 @@ function NextSession({ event, events, mode, now, rings }: { event: TerminalEvent
             </span>
           </span>
           {event.status === 'ARCHIVED' && mode === 'hero' && <span className={styles.noUpcoming}>다음 이벤트 미정</span>}
-          {/* On the home the name stands on one line, wordmark and number together, with no arrow
-              (the whole block is the link, and the keys below say where it goes). */}
-          <FitTitle as="h2" text={sessionShort(event.session)} maxLines={mode === 'tile' ? 2 : mode === 'hero' ? 1 : 3} minPx={mode === 'hero' ? 32 : 20} className={styles.nextSession} arrow={mode === 'hero' ? undefined : 'in'}>
+          {/* On the home the name stands on one line, wordmark and number together. */}
+          <FitTitle as="h2" text={sessionShort(event.session)} maxLines={mode === 'tile' ? 2 : mode === 'hero' ? 1 : 3} minPx={mode === 'hero' ? 32 : 20} className={styles.nextSession} arrow="in">
             <BrandText text={sessionShort(event.session)} />
           </FitTitle>
         </span>
@@ -158,25 +156,18 @@ function NextSession({ event, events, mode, now, rings }: { event: TerminalEvent
         )}
         <span className={`${styles.part} ${mode === 'hero' ? styles.partFlush : ''}`} data-priority={mode === 'tile' ? '1' : '2'}>
           {mode === 'tile' ? (
-            <span className={styles.nextWhen}>{event.date} · {event.venue}</span>
+            <span className={styles.nextWhen}>{dayLabel(event)} · {event.venue}</span>
           ) : mode === 'hero' ? (
             <span className={styles.factCells}>
-              {schedule.map(([label, value, short]) => (
+              {schedule.map(([label, value]) => (
                 <span key={label}>
                   <small>{label}</small>
-                  {short ? (
-                    <b>
-                      <span className={styles.wideOnly}>{value}</span>
-                      <span className={styles.narrowOnly} aria-hidden="true">{short}</span>
-                    </b>
-                  ) : (
-                    <b>{value || '미정'}</b>
-                  )}
+                  <b>{value || '미정'}</b>
                 </span>
               ))}
             </span>
           ) : (
-            <Facts rows={schedule.map(([label, value]) => [label, value])} />
+            <Facts rows={schedule} />
           )}
         </span>
         {mode === 'hero' && (

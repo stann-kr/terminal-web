@@ -86,7 +86,7 @@ export function stageMetrics(viewportW: number): StageMetrics {
     // back: a phone's back bar, one low line;
     // nextChip: the wordmark bar over the session line (stacked, above the chip's side-by-side height);
     // signal: name, line and tags; log: its band and three node rows (LogPlate's NODE_ROW); about and merch: band and a line.
-    natural: { chip: 72, nextChip: 124, tile: 220, panel: 360, index: 320, back: 40, signal: 180, log: 248, about: 180, merch: 180 },
+    natural: { chip: 72, nextChip: 124, tile: 220, panel: 360, index: 320, back: 44, signal: 180, log: 248, about: 180, merch: 180 },
     naturalIndexLines: 8,
   };
 }
@@ -121,6 +121,8 @@ export interface LayoutInput {
   heads?: Partial<Record<PlateId, number>>;
   /** Defaults to the stage width; fluid gaps follow the viewport like the CSS does. */
   viewportW?: number;
+  /** The back card leads home: a narrow back bar then needs no home key beside it. */
+  backsHome?: boolean;
   metrics?: Partial<StageMetrics>;
   config?: StageConfig;
 }
@@ -157,7 +159,7 @@ export interface StageLayout {
   detail: Rect | null;
   /** The card back to the previous view; null on the home. */
   back: Rect | null;
-  /** The band's key straight home, at its right end; null on the home and on a narrow stage. */
+  /** The key straight home, at the right end of the band (or a phone's back bar); null on the home. */
   home: Rect | null;
   /** Keyed by carrier key (`event:TRM-02`). */
   items: Record<string, PlacedItem>;
@@ -349,6 +351,8 @@ export function setOutRect(from: Rect, to: Rect, windowBefore: number, windowAft
 
 /** Below this stage width the tiling does not fit side by side; its columns become sheets. */
 export const NARROW_W = 900;
+/** Width of the home key at the end of a narrow stage's back bar, px. */
+export const HOME_KEY_W = 84;
 
 /**
  * The sheets a view spans. The first sheet holds the view's tiling; on a narrow stage the
@@ -386,7 +390,7 @@ function sheetTrees(tree: LayoutNode, stage: Size, spill: Spill, m: StageMetrics
   const primary = primaryOf(tree);
   const moved = new Set<LeafKey>(spill.moved.filter(id => id !== primary));
   const own = [...moved].map(key => ({ tree: wrap(leavesOf(tree).find(leaf => leafKey(leaf) === key)!) }));
-  // On a narrow stage the band is a back bar alone (it names the way home itself).
+  // On a narrow stage the band is a back bar alone (computeLayout takes the home key out of it).
   const rest = prune(tree, key => moved.has(key) || (stage.w < NARROW_W && key === 'home'));
   if (!rest) return own;
   const hasBack = leavesOf(rest).some(leaf => leafKey(leaf) === 'back');
@@ -562,7 +566,13 @@ export function computeLayout(state: StageState, stage: Size, input: LayoutInput
 
   const openKind: CarrierKind | null = state.view === 'session' ? 'event' : state.view === 'artist' ? 'artist' : null;
   const open = openKind && detail ? { kind: openKind, id: openId(openKind)! } : null;
-  return { view, sheets, sheetOf, plates, detail, back: view && view !== 'home' ? back : null, home: view && view !== 'home' ? home : null, items, list, open, fits };
+  const inner = !!view && view !== 'home';
+  const bar = back as Rect | null;
+  if (inner && bar && stage.w < NARROW_W && !input.backsHome) {
+    home = { x: bar.x + bar.w - HOME_KEY_W, y: bar.y, w: HOME_KEY_W, h: bar.h };
+    back = { ...bar, w: bar.w - HOME_KEY_W - Math.round(m.gap) };
+  }
+  return { view, sheets, sheetOf, plates, detail, back: inner ? back : null, home: inner ? home : null, items, list, open, fits };
 }
 
 /** Page sizes in flow mode, where lists are not cut to a height: the long-standing 4 and 12. */

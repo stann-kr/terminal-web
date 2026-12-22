@@ -106,15 +106,15 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 /** The start time as the clock reads it (`23:00`), or nothing while it is TBA: an unset time is left out, not printed. */
 export const startClock = (event: Pick<TerminalEvent, 'time'>) => event.time === 'TBA' ? '' : event.time.replace(' KST', '');
-/** `2026-11-28 23:00 KST`, or the date alone while the time is TBA. */
-export const fullWhen = (event: Pick<TerminalEvent, 'date' | 'time'>, separator = ' ') =>
-  [event.date, startClock(event) && `${startClock(event)} KST`].filter(Boolean).join(separator);
-
-/** `11-28 (토) 23:00`: the month and day with the weekday, and the start time once it is set. */
-export function shortWhen(event: TerminalEvent) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event.date);
-  const time = startClock(event);
-  if (!match) return `${event.date} ${time}`.trim();
-  const day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay();
-  return `${match[2]}-${match[3]} (${WEEKDAYS[day]}) ${time}`.trim();
+/** `2026-11-28 (토)`: how a session's day is printed, at every width. A date not set yet prints as it is. */
+export function dayLabel({ date }: Pick<TerminalEvent, 'date'>) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) return date;
+  return `${date} (${WEEKDAYS[new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay()]})`;
 }
+/** `2026-11-28 (토) 23:00 KST`, or the day alone while the time is TBA. */
+export const fullWhen = (event: Pick<TerminalEvent, 'date' | 'time'>, separator = ' ') =>
+  [dayLabel(event), startClock(event) && `${startClock(event)} KST`].filter(Boolean).join(separator);
+/** The same under a label that already says KST: `2026-11-28 (토) 23:00`. */
+export const shortWhen = (event: Pick<TerminalEvent, 'date' | 'time'>) =>
+  [dayLabel(event), startClock(event)].filter(Boolean).join(' ');

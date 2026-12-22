@@ -13,7 +13,7 @@ describe('invite link preview', () => {
   it('leads with the inviting artist and uses its rendered image', () => {
     const metadata = inviteMetadata(event, { artistId: '03-A', name: 'STANN LUMO' });
     expect(metadata.title).toEqual({ absolute: 'STANN LUMO · TERMINAL [03] 게스트 초대' });
-    expect(metadata.description).toBe('2026-11-28 23:00 KST · FAUST SEOUL · 게스트 신청');
+    expect(metadata.description).toBe('2026-11-28 (토) 23:00 KST · FAUST SEOUL · 게스트 신청');
     expect(metadata.openGraph?.images).toEqual([
       { url: '/og/invite/03-A.png', width: 1200, height: 630, alt: 'STANN LUMO · TERMINAL [03] 게스트 초대' },
     ]);

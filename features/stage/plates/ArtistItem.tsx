@@ -3,7 +3,7 @@ import Link from '@/features/ui/RouteLink';
 import { ArtistChronology } from '@/features/artists/ArtistChronology';
 import { artistHref, type ArtistProfile } from '@/features/artists/model';
 import { SignalText } from '@/features/display/Display';
-import { bilingual, paragraphs, sessionShort, shortWhen } from '@/features/events/model';
+import { bilingual, dayLabel, paragraphs, sessionShort } from '@/features/events/model';
 import { LanguageToggle } from '@/features/shell/LanguageToggle';
 import { useLanguage } from '@/features/shell/Providers';
 import { BrandText, ui, type Surface } from '@/features/ui/Ui';
@@ -29,7 +29,8 @@ function cardNote(profile: ArtistProfile) {
     const start = getSlotTimes(coming.event, coming.artist.time) ? coming.artist.time.split(/\s*[-–]\s*/)[0] : null;
     return [coming.event.id, `DOCK ${coming.artist.dock || 'TBA'}`, ...(start ? [start] : [])].join(' · ');
   }
-  const latest = profile.appearances.at(-1);
+  // Appearances run newest first.
+  const latest = profile.appearances[0];
   return latest ? `최근 ${latest.event.id}` : '';
 }
 
@@ -133,7 +134,7 @@ export function ArtistFile({ profile, state, data }: { profile: ArtistProfile; s
           <div className={styles.fileFoot}>
             <section className={styles.fileNext} aria-label="다음 무대">
               <p className={styles.fileNextLabel} lang="en">Next set</p>
-              <p className={styles.fileNextName}>{coming.event.id} · {shortWhen(coming.event).split(' ').slice(0, 2).join(' ')}</p>
+              <p className={styles.fileNextName}>{coming.event.id} · {dayLabel(coming.event)}</p>
               <p className={styles.fileNextSlot}>DOCK {coming.artist.dock || 'TBA'} · {coming.artist.time || 'TBA'}</p>
             </section>
           </div>

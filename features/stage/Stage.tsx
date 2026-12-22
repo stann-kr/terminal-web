@@ -11,10 +11,11 @@ import { Box } from './Box';
 import { BootScreen } from './BootScreen';
 import { Rings } from './Rings';
 import { ScrollHint } from './ScrollHint';
-import { NO_SPILL, computeFlowLayout, computeLayout, setOutRect, stageMetrics, type PlacedItem, type PlateMode, type Rect, type Spill, type StageLayout } from './layout';
+import { HOME_KEY_W, NO_SPILL, computeFlowLayout, computeLayout, setOutRect, stageMetrics, type PlacedItem, type PlateMode, type Rect, type Spill, type StageLayout } from './layout';
 import {
   PLATE_ORDER,
   carrierKey,
+  nextTrail,
   parseCarrierMark,
   resolveMissing,
   stageOrigin,
@@ -45,9 +46,10 @@ const MOVING_MS = 900;
 const BOOT_MAX_MS = 5000;
 /** Shortest time the boot screen stays, counted from the page load, so it reads as a moment (ms). */
 const BOOT_MIN_MS = 1000;
-/** How long a folded detail keeps its full content before it rests as a light row (ms): past its
- * wave delay, its hold and its fade (--close-hold + --dur-exit). */
-const DETAIL_REST_MS = 900;
+/** How long a closing detail keeps its full content, past its own wave delay (ms): its hold and its
+ * fade (--close-hold + --dur-land), and a couple of frames. Out of sight it is let go at once, or
+ * another file opened then would fade the closed one out again. */
+const DETAIL_REST_MS = 660;
 /** Plates whose heads the carriers sit under; their real head heights feed the layout. */
 const HEADED: PlateId[] = ['events', 'artists'];
 
@@ -126,18 +128,13 @@ export function Stage({ state: address, addressKnown = true }: { state: StageSta
   // ── Where the back card leads: the view before this one, or one level up ─────────────────
   // Until the address is settled (its query arrives a commit after the first render, see Shell),
   // the view in place is the arrival itself: it is replaced, not stepped back to.
-  const [trail, setTrail] = useState<StageState[]>([state]);
+  const addressKey = stateKey(address);
+  const [trail, setTrail] = useState<StageState[]>([address]);
   const [trailKnown, setTrailKnown] = useState(addressKnown);
   if (trailKnown !== addressKnown) setTrailKnown(addressKnown);
-  if (stateKey(trail[trail.length - 1]) !== key) {
-    const earlier = trail[trail.length - 2];
-    // Home is the root: arriving there starts the trail over.
-    setTrail(
-      state.view === 'home' || !trailKnown ? [state]
-        : earlier && stateKey(earlier) === key ? trail.slice(0, -1) : [...trail.slice(-8), state],
-    );
-  }
-  const current = stateKey(trail[trail.length - 1]) === key ? trail : [...trail, state];
+  const settledTrail = stateKey(trail[trail.length - 1]) === addressKey;
+  const current = settledTrail ? trail : trailKnown ? nextTrail(trail, address) : [address];
+  if (!settledTrail) setTrail(current);
   const parent = stageParentHref(state);
   const previous = current.length > 1 ? current[current.length - 2] : parent ? stageStateFromUrl(parent) : null;
   const backHref = previous && state.view !== 'home' && state.view !== 'none' ? stateHref(previous) : null;
@@ -173,11 +170,11 @@ export function Stage({ state: address, addressKnown = true }: { state: StageSta
   const sheetGap = 2 * stageConfig.frameY;
   let staged: StageLayout | null = null;
   if (viewport && size && fontsReady && state.view !== 'none') {
-    staged = computeLayout(state, size, { viewportW: viewport.w, items, spill, sheetGap });
+    staged = computeLayout(state, size, { viewportW: viewport.w, items, spill, sheetGap, backsHome: backHref === '/' });
     // Measured heads apply to the density they were measured in.
     const draft = staged;
     const known = Object.fromEntries(HEADED.filter(id => heads[id]?.mode === draft.plates[id].mode).map(id => [id, heads[id]!.px]));
-    if (Object.keys(known).length) staged = computeLayout(state, size, { viewportW: viewport.w, items, heads: known, spill, sheetGap });
+    if (Object.keys(known).length) staged = computeLayout(state, size, { viewportW: viewport.w, items, heads: known, spill, sheetGap, backsHome: backHref === '/' });
   }
   const mode: StageRenderMode = viewport && fontsReady ? 'stage' : 'boot';
   const layout: StageLayout = staged ?? computeFlowLayout(state, { items });
@@ -218,21 +215,28 @@ export function Stage({ state: address, addressKnown = true }: { state: StageSta
     };
   }, [sheetCount]);
   // A new scene starts at its first sheet; turning a list or log page keeps where the reader is.
+  // The back card (or Escape) returns to where the view was left; every other way in starts at the
+  // top. The browser's own back restores its place itself.
   // The jump is instant (the plates already travel; the page's smooth scrolling would be cut short
   // on a phone by a finger's momentum or the sheets settling), and checked once more after the
   // layout has settled.
   const scene = sceneKey(state);
   // Where the reader was when the scene changed, for the boxes to set out from what was on screen.
   const leftAt = useRef<{ key: string; y: number } | null>(null);
+  // Where each view was scrolled when a link was pressed in it, and whether the move is the way back.
+  const scrolls = useRef(new Map<string, number>());
+  const goingBack = useRef(false);
   useLayoutEffect(() => {
     leftAt.current = { key, y: window.scrollY };
-    const top = () => window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    top();
+    const start = goingBack.current ? scrolls.current.get(addressKey) ?? 0 : 0;
+    goingBack.current = false;
+    const jump = () => window.scrollTo({ top: start, behavior: 'instant' as ScrollBehavior });
+    jump();
     const frame = requestAnimationFrame(() => {
-      if (window.scrollY !== 0) top();
+      if (window.scrollY !== start) jump();
     });
     return () => cancelAnimationFrame(frame);
-    // Only a new scene jumps to the top; `key` is read for that commit.
+    // Only a new scene jumps; the keys are read for that commit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene]);
 
@@ -375,6 +379,10 @@ export function Stage({ state: address, addressKnown = true }: { state: StageSta
 
   const recordOrigin = (event: MouseEvent<HTMLDivElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if ((event.target as Element).closest('a[href^="/"]')) {
+      scrolls.current.set(addressKey, window.scrollY);
+      goingBack.current = !!(event.target as Element).closest('[data-back]');
+    }
     const link = (event.target as Element).closest<HTMLElement>('a[data-carrier]');
     const mark = parseCarrierMark(link?.dataset.carrier);
     const element = root.current;
@@ -408,6 +416,7 @@ export function Stage({ state: address, addressKnown = true }: { state: StageSta
       if (event.key === 'Escape') {
         if (!now.backHref) return;
         event.preventDefault();
+        goingBack.current = true;
         go(now.backHref, { control: keyFor('[data-back]', now.backHref), scroll: false });
         return;
       }
@@ -430,11 +439,12 @@ export function Stage({ state: address, addressKnown = true }: { state: StageSta
   // The arrival wave: boxes set out in order of distance from where you pressed (or from the view's
   // main plate), so a change reads as spreading from one point rather than everything at once.
   const [point, setPoint] = useState<{ x: number; y: number; scroll: number } | null>(null);
-  // A new scene jumps the page to its top: the press is then where it was on screen, so the wave
+  // A new scene jumps the page: the press is then where it was on screen, so the wave
   // spreads from there, not from a spot far down the page (every box in the window would wait the
   // longest, and show its content last).
   useLayoutEffect(() => {
-    setPoint(press => (press && press.scroll ? { x: press.x, y: press.y - press.scroll, scroll: 0 } : press));
+    const at = window.scrollY;
+    setPoint(press => (press && press.scroll !== at ? { x: press.x, y: press.y - press.scroll + at, scroll: at } : press));
   }, [scene]);
   const primaryRect = primary === 'detail' ? layout.detail : primary ? layout.plates[primary].rect : null;
   const from = point ?? (primaryRect ? { x: primaryRect.x + primaryRect.w / 2, y: primaryRect.y + primaryRect.h / 2 } : null);
@@ -550,7 +560,8 @@ export function Stage({ state: address, addressKnown = true }: { state: StageSta
           {backHref && previous ? <BackCard href={backHref} target={previous} data={data} /> : null}
         </Box>
         <Box
-          rect={onStage && layout.home ? layout.home : null}
+          // Away, it waits at the right end, so it fades in there instead of crossing the bar.
+          rect={onStage && size ? layout.home ?? { x: size.w - HOME_KEY_W, y: 0, w: HOME_KEY_W, h: layout.back?.h ?? 110 } : null}
           visible={onStage && !!layout.home}
           contentKey="home"
           className={styles.backBox}
@@ -756,26 +767,37 @@ function DetailBox({ kind, id, open, rect, origin, delay, view, surface, decor, 
   children: ReactNode;
 }) {
   const [resting, setResting] = useState(false);
-  if (open && resting) setResting(false);
+  // Opened again after it rested, its content arrives anew with nothing leaving; before that it is still whole, and only
+  // opens up again.
+  const [opening, setOpening] = useState(0);
+  if (open && resting) {
+    setResting(false);
+    setOpening(opening + 1);
+  }
+  // Closing, it keeps what it last showed open: the view it returns to has nothing to say in it.
+  const [kept, setKept] = useState({ children, decor });
+  if (open && (kept.children !== children || kept.decor !== decor)) setKept({ children, decor });
   useEffect(() => {
     if (open) return;
-    const timer = window.setTimeout(() => setResting(true), DETAIL_REST_MS);
+    const timer = window.setTimeout(() => setResting(true), delay + DETAIL_REST_MS);
     return () => window.clearTimeout(timer);
-  }, [open]);
+  }, [open, delay]);
   return (
     <Box
       rect={rect}
       visible={open}
       contentKey={id}
+      opening={opening}
       className={styles.detail}
       surface={surface}
       delay={delay}
       origin={origin}
       view={view}
       data={{ detail: `${kind}:${id}`, mode: open ? 'open' : 'closed' }}
-      decor={decor}
+      decor={resting ? null : kept.decor}
+      keep
     >
-      {resting ? null : children}
+      {resting ? null : kept.children}
     </Box>
   );
 }
